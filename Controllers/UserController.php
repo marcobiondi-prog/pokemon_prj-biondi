@@ -2,16 +2,6 @@
 
 namespace App\Controllers;
 
-function isLoggedIn(): bool
-{
-    return isset($_SESSION['user_id']);
-}
-
-function getCurrentUser()
-{
-    return $_SESSION['user'] ?? null;
-}
-
 class UserController
 {
     public function profile()
@@ -57,7 +47,7 @@ class UserController
         $email = $user['email'] ?? '';
         $telefono = $user['telefono'] ?? '';
 
-        include __DIR__ . '/../Views/user_profile.php';
+        include __DIR__ . '/../app/Views/user_profile.php';
     }
 
     public function changePassword()
@@ -94,6 +84,6 @@ class UserController
             }
         }
 
-        include __DIR__ . '/../Views/change_password.php';
+        include __DIR__ . '/../app/Views/change_password.php';
     }
 }

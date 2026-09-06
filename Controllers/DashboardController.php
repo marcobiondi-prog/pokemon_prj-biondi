@@ -2,23 +2,31 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
-use App\Models\Challenge;
-
-class DashboardController extends Controller
+class DashboardController
 {
-    public function index(): void
+    public function index()
     {
-        if (!isset($_SESSION['user_id'])) {
-            $this->redirect('/login');
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
         }
 
-        $challengeModel = new Challenge();
-        $challenges = $challengeModel->all();
+        $user = getCurrentUser();
+        $challenges = [
+            [
+                'id' => 1,
+                'title' => 'Challenge di Esempio',
+                'description' => 'Questa è una challenge di esempio per mostrarti come funziona l\'applicazione.',
+                'created_at' => '2026-09-06'
+            ],
+            [
+                'id' => 2,
+                'title' => 'Un\'altra Challenge',
+                'description' => 'Ecco un\'altra challenge di esempio per mostrati l\'interfaccia.',
+                'created_at' => '2026-09-05'
+            ]
+        ];
 
-        $this->render('dashboard.index', [
-            'user_email' => $_SESSION['email'] ?? 'User',
-            'challenges' => $challenges,
-        ]);
+        include __DIR__ . '/../app/Views/dashboard.php';
     }
 }

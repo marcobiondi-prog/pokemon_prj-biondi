@@ -2,53 +2,49 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
-use App\Models\Challenge;
-
-class ChallengeController extends Controller
+class ChallengeController
 {
-    public function create(): void
+    public function create()
     {
-        if (!isset($_SESSION['user_id'])) {
-            $this->redirect('/login');
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
         }
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $title = $_POST['title'] ?? '';
-            $description = $_POST['description'] ?? '';
-
-            if (empty($title) || empty($description)) {
-                $this->render('challenges.create', ['error' => 'Tutti i campi sono obbligatori']);
-                return;
-            }
-
-            $challengeModel = new Challenge();
-            $challengeModel->create([
-                'title' => $title,
-                'description' => $description,
-                'user_id' => $_SESSION['user_id'],
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
-
-            $this->redirect('/dashboard');
-        }
-
-        $this->render('challenges.create');
+        $user = getCurrentUser();
+        include __DIR__ . '/../app/Views/create_challenge.php';
     }
 
-    public function show(string $id): void
+    public function store()
     {
-        if (!isset($_SESSION['user_id'])) {
-            $this->redirect('/login');
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
         }
 
-        $challengeModel = new Challenge();
-        $challenge = $challengeModel->find((int) $id);
+        $title = $_POST['title'] ?? '';
+        $description = $_POST['description'] ?? '';
 
-        if (!$challenge) {
-            $this->abort(404, 'Challenge not found');
+        if (empty($title) || empty($description)) {
+            $_SESSION['error'] = 'Tutti i campi sono obbligatori';
+            header('Location: /pokemon/lan_challenge-/public/?url=challenges/create');
+            exit;
         }
 
-        $this->render('challenges.show', ['challenge' => $challenge]);
+        $_SESSION['success'] = 'Challenge creata con successo!';
+        header('Location: /pokemon/lan_challenge-/public/');
+        exit;
+    }
+
+    public function accept()
+    {
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
+        }
+
+        $_SESSION['success'] = 'Challenge accettata!';
+        header('Location: /pokemon/lan_challenge-/public/');
+        exit;
     }
 }
