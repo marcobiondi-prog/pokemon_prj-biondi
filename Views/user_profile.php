@@ -1,26 +1,11 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Il Mio Account - Challenge App</title>
-    <link rel="stylesheet" href="/pokemon/lan_challenge-/public/assets/css/style.css">
-</head>
-<body>
-    <nav class="navbar">
-        <div class="container">
-            <h1 class="navbar-brand">Challenge App</h1>
-            <ul class="nav-menu">
-                <li><a href="/pokemon/lan_challenge-/public/">Dashboard</a></li>
-                <li><a href="/pokemon/lan_challenge-/public/?url=user/profile">Profilo</a></li>
-                <li><strong><?php echo htmlspecialchars($user['name'] ?? 'Utente'); ?></strong></li>
-                <li><a href="/pokemon/lan_challenge-/public/?url=logout">Logout</a></li>
-            </ul>
-        </div>
-    </nav>
+<?php $title = 'Il Mio Account - Challenge App'; $hideNavUserMenu = true; require __DIR__ . '/layouts/header.php'; ?>
+        <div class="profile-container" style="max-width: 600px; margin: 0 auto;">
+            <div class="dex-topbar">
+                <div class="dex-tab dex-tab-user">
+                    <?php include __DIR__ . '/layouts/account-tab.php'; ?>
+                </div>
+            </div>
 
-    <main class="container">
-        <div class="profile-container" style="max-width: 600px; margin: 40px auto;">
             <h2>Il Mio Account</h2>
             <p style="color: #666; margin-bottom: 30px;">Gestisci i tuoi dati personali</p>
 
@@ -39,7 +24,7 @@
             <?php endif; ?>
 
             <form method="POST" action="/pokemon/lan_challenge-/public/?url=user/profile" class="form">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-row-2">
                     <div class="form-group">
                         <label for="nome">Nome *</label>
                         <input type="text" id="nome" name="nome" value="<?php echo htmlspecialchars($nome); ?>" required class="form-control">
@@ -73,12 +58,4 @@
                 </a>
             </div>
         </div>
-    </main>
-
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 Challenge App. All rights reserved.</p>
-        </div>
-    </footer>
-</body>
-</html>
+<?php require __DIR__ . '/layouts/footer.php'; ?>

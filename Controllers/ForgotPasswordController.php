@@ -8,7 +8,7 @@ class ForgotPasswordController
     {
         $message = '';
         $success = false;
-        include __DIR__ . '/../app/Views/forgot_password.php';
+        include __DIR__ . '/../Views/forgot_password.php';
     }
 
     public function handleRequest()
@@ -19,13 +19,13 @@ class ForgotPasswordController
 
         if (empty($email)) {
             $message = 'Email obbligatoria';
-            include __DIR__ . '/../app/Views/forgot_password.php';
+            include __DIR__ . '/../Views/forgot_password.php';
             return;
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $message = 'Email non valida';
-            include __DIR__ . '/../app/Views/forgot_password.php';
+            include __DIR__ . '/../Views/forgot_password.php';
             return;
         }
 
@@ -33,6 +33,6 @@ class ForgotPasswordController
         $success = true;
         $message = 'Se l\'email è registrata, riceverai le istruzioni per resettare la password';
 
-        include __DIR__ . '/../app/Views/forgot_password.php';
+        include __DIR__ . '/../Views/forgot_password.php';
     }
 }

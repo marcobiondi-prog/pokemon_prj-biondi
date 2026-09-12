@@ -30,11 +30,25 @@ class UserController
             }
 
             if (empty($errors)) {
-                // Aggiorna la sessione
-                $_SESSION['user']['name'] = $nome;
-                $_SESSION['user']['cognome'] = $cognome;
-                $_SESSION['user']['email'] = $email;
-                $_SESSION['user']['telefono'] = $telefono;
+                foreach (getAllUsersData() as $existingUser) {
+                    if ((int) $existingUser['id'] !== (int) $user['id'] && strtolower($existingUser['email']) === strtolower($email)) {
+                        $errors[] = 'Questa email è già associata a un altro account';
+                        break;
+                    }
+                }
+            }
+
+            if (empty($errors)) {
+                $changes = [
+                    'name' => $nome,
+                    'cognome' => $cognome,
+                    'email' => $email,
+                    'telefono' => $telefono,
+                ];
+
+                updateUserInStorage((int) $user['id'], $changes);
+
+                $_SESSION['user'] = array_merge($_SESSION['user'], $changes);
 
                 $success = true;
                 $user = getCurrentUser();
@@ -47,7 +61,7 @@ class UserController
         $email = $user['email'] ?? '';
         $telefono = $user['telefono'] ?? '';
 
-        include __DIR__ . '/../app/Views/user_profile.php';
+        include __DIR__ . '/../Views/user_profile.php';
     }
 
     public function changePassword()
@@ -84,6 +98,6 @@ class UserController
             }
         }
 
-        include __DIR__ . '/../app/Views/change_password.php';
+        include __DIR__ . '/../Views/change_password.php';
     }
 }

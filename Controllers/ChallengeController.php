@@ -12,7 +12,8 @@ class ChallengeController
         }
 
         $user = getCurrentUser();
-        include __DIR__ . '/../app/Views/create_challenge.php';
+        $opponents = getOtherUsers((int) $user['id']);
+        include __DIR__ . '/../Views/create_challenge.php';
     }
 
     public function store()

@@ -56,7 +56,7 @@ class AuthController
         }
 
         $error = '';
-        include __DIR__ . '/../app/Views/login.php';
+        include __DIR__ . '/../Views/login.php';
     }
 
     public function login()
@@ -69,14 +69,14 @@ class AuthController
         // Validazione
         if (empty($email) || empty($password)) {
             $error = 'Inserisci email e password';
-            include __DIR__ . '/../app/Views/login.php';
+            include __DIR__ . '/../Views/login.php';
             return;
         }
 
         // Valida email inline
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $error = 'Email non valida';
-            include __DIR__ . '/../app/Views/login.php';
+            include __DIR__ . '/../Views/login.php';
             return;
         }
 
@@ -99,7 +99,7 @@ class AuthController
                     exit;
                 } else {
                     $error = 'Email o password non corretti';
-                    include __DIR__ . '/../app/Views/login.php';
+                    include __DIR__ . '/../Views/login.php';
                     return;
                 }
             }
@@ -107,7 +107,7 @@ class AuthController
 
         // Email non trovata
         $error = 'Email o password non corretti';
-        include __DIR__ . '/../app/Views/login.php';
+        include __DIR__ . '/../Views/login.php';
     }
 
     public function showRegister()
@@ -118,7 +118,7 @@ class AuthController
         }
 
         $error = '';
-        include __DIR__ . '/../app/Views/register.php';
+        include __DIR__ . '/../Views/register.php';
     }
 
     public function register()
@@ -140,19 +140,19 @@ class AuthController
         // Validazioni
         if (empty($nome) || empty($cognome)) {
             $error = 'missing_name';
-            include __DIR__ . '/../app/Views/register.php';
+            include __DIR__ . '/../Views/register.php';
             return;
         }
 
         if (empty($email)) {
             $error = 'email_required';
-            include __DIR__ . '/../app/Views/register.php';
+            include __DIR__ . '/../Views/register.php';
             return;
         }
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $error = 'email_invalid';
-            include __DIR__ . '/../app/Views/register.php';
+            include __DIR__ . '/../Views/register.php';
             return;
         }
 
@@ -160,20 +160,20 @@ class AuthController
         foreach ($this->users as $user) {
             if (strtolower($user['email']) === strtolower($email)) {
                 $error = 'email_exists';
-                include __DIR__ . '/../app/Views/register.php';
+                include __DIR__ . '/../Views/register.php';
                 return;
             }
         }
 
         if (empty($password)) {
             $error = 'password_required';
-            include __DIR__ . '/../app/Views/register.php';
+            include __DIR__ . '/../Views/register.php';
             return;
         }
 
         if ($password !== $conferma_password) {
             $error = 'password_mismatch';
-            include __DIR__ . '/../app/Views/register.php';
+            include __DIR__ . '/../Views/register.php';
             return;
         }
 
@@ -209,6 +209,33 @@ class AuthController
     {
         session_destroy();
         header('Location: ?url=login');
+        exit;
+    }
+
+    public function loginWithGoogle()
+    {
+            $this->socialLogin('Google', 'google@example.com', 'Google User');
+    }
+
+    public function loginWithGithub()
+    {
+            $this->socialLogin('GitHub', 'github@example.com', 'GitHub User');
+    }
+
+
+        private function socialLogin(string $provider, string $email, string $name): void
+    {
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $provider === 'Google' ? 9001 : 9002;
+            $_SESSION['user'] = [
+                'id' => $_SESSION['user_id'],
+                'name' => $name,
+                'cognome' => '',
+                'email' => $email,
+                'telefono' => '',
+            ];
+            $_SESSION['success'] = "Accesso con {$provider} completato.";
+            header('Location: ?url=');
         exit;
     }
 }
