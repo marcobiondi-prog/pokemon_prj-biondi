@@ -66,7 +66,15 @@ class Router
     {
         [$controller, $method] = explode('@', $handler);
 
-        $controllerFile = __DIR__ . "/../Controllers/{$controller}.php";
+        // Supporta sia controller normali che API
+        if (str_contains($controller, '\\')) {
+            [$namespace, $controllerName] = explode('\\', $controller, 2);
+            $controllerFile = __DIR__ . "/../{$namespace}/{$controllerName}.php";
+            $controllerClass = "App\\{$namespace}\\{$controllerName}";
+        } else {
+            $controllerFile = __DIR__ . "/../Controllers/{$controller}.php";
+            $controllerClass = "App\\Controllers\\{$controller}";
+        }
 
         if (!file_exists($controllerFile)) {
             http_response_code(500);
@@ -74,8 +82,6 @@ class Router
         }
 
         require_once $controllerFile;
-
-        $controllerClass = "App\\Controllers\\{$controller}";
 
         if (!class_exists($controllerClass)) {
             http_response_code(500);

@@ -7,7 +7,8 @@ $navUser = function_exists('getCurrentUser') ? getCurrentUser() : null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($title ?? 'Challenge App'); ?></title>
-    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=29">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=30">
 </head>
 <body>
     <div class="pokedex-frame">
@@ -49,11 +50,6 @@ $navUser = function_exists('getCurrentUser') ? getCurrentUser() : null;
                         </a>
                     </div>
                 </div>
-            <?php elseif (!$navUser): ?>
-                <ul class="nav-menu">
-                    <li><a href="/pokemon/lan_challenge-/public/?url=login">Login</a></li>
-                    <li><a href="/pokemon/lan_challenge-/public/?url=register">Register</a></li>
-                </ul>
             <?php endif; ?>
         </div>
     </nav>

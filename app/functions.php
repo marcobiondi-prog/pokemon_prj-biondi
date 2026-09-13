@@ -239,3 +239,49 @@ function getOpponent(array $challenge, int $currentUserId): ?array
 
     return getChallengerUser($challenge);
 }
+
+// Funzioni per i Pokemon
+function getAllPokemons(): array
+{
+    $pokemons = [
+        ['id' => 1, 'nome' => 'Bulbsaur', 'tipo_primario' => 'Erba', 'tipo_secondario' => 'Veleno', 'hp' => 45, 'attacco' => 49, 'difesa' => 49, 'sp_attacco' => 65, 'sp_difesa' => 65, 'velocita' => 45],
+        ['id' => 2, 'nome' => 'Ivysaur', 'tipo_primario' => 'Erba', 'tipo_secondario' => 'Veleno', 'hp' => 60, 'attacco' => 62, 'difesa' => 63, 'sp_attacco' => 80, 'sp_difesa' => 80, 'velocita' => 60],
+        ['id' => 3, 'nome' => 'Venusaur', 'tipo_primario' => 'Erba', 'tipo_secondario' => 'Veleno', 'hp' => 80, 'attacco' => 82, 'difesa' => 83, 'sp_attacco' => 100, 'sp_difesa' => 100, 'velocita' => 80],
+        ['id' => 4, 'nome' => 'Charmander', 'tipo_primario' => 'Fuoco', 'tipo_secondario' => null, 'hp' => 39, 'attacco' => 52, 'difesa' => 43, 'sp_attacco' => 60, 'sp_difesa' => 50, 'velocita' => 65],
+        ['id' => 5, 'nome' => 'Charmeleon', 'tipo_primario' => 'Fuoco', 'tipo_secondario' => null, 'hp' => 58, 'attacco' => 64, 'difesa' => 58, 'sp_attacco' => 80, 'sp_difesa' => 65, 'velocita' => 80],
+        ['id' => 6, 'nome' => 'Charizard', 'tipo_primario' => 'Fuoco', 'tipo_secondario' => 'Volante', 'hp' => 78, 'attacco' => 84, 'difesa' => 78, 'sp_attacco' => 109, 'sp_difesa' => 85, 'velocita' => 100],
+        ['id' => 7, 'nome' => 'Squirtle', 'tipo_primario' => 'Acqua', 'tipo_secondario' => null, 'hp' => 44, 'attacco' => 48, 'difesa' => 65, 'sp_attacco' => 50, 'sp_difesa' => 64, 'velocita' => 43],
+        ['id' => 8, 'nome' => 'Wartortle', 'tipo_primario' => 'Acqua', 'tipo_secondario' => null, 'hp' => 59, 'attacco' => 63, 'difesa' => 80, 'sp_attacco' => 65, 'sp_difesa' => 80, 'velocita' => 58],
+        ['id' => 9, 'nome' => 'Blastoise', 'tipo_primario' => 'Acqua', 'tipo_secondario' => null, 'hp' => 79, 'attacco' => 83, 'difesa' => 100, 'sp_attacco' => 85, 'sp_difesa' => 105, 'velocita' => 78],
+        ['id' => 10, 'nome' => 'Caterpie', 'tipo_primario' => 'Insetto', 'tipo_secondario' => null, 'hp' => 45, 'attacco' => 52, 'difesa' => 43, 'sp_attacco' => 60, 'sp_difesa' => 50, 'velocita' => 65],
+    ];
+
+    return $pokemons;
+}
+
+function findPokemonById(int $id): ?array
+{
+    foreach (getAllPokemons() as $pokemon) {
+        if ((int) $pokemon['id'] === $id) {
+            return $pokemon;
+        }
+    }
+
+    return null;
+}
+
+function updateChallengeProgress(int $challengeId, int $progressChallenger, int $progressChallenged): bool
+{
+    $challenges = getAllChallenges();
+
+    foreach ($challenges as &$challenge) {
+        if ((int) $challenge['id'] === $challengeId) {
+            $challenge['progress_challenger'] = max(0, min(100, $progressChallenger));
+            $challenge['progress_challenged'] = max(0, min(100, $progressChallenged));
+            file_put_contents(getChallengesFilePath(), json_encode($challenges, JSON_PRETTY_PRINT));
+            return true;
+        }
+    }
+
+    return false;
+}

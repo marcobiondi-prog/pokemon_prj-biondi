@@ -44,8 +44,25 @@ $router->add('POST', 'user/change-password', 'UserController@changePassword');
 // Rotte Challenges
 $router->add('GET', 'challenges/create', 'ChallengeController@create');
 $router->add('POST', 'challenges/store', 'ChallengeController@store');
+$router->add('GET', 'challenges/show', 'ChallengeController@show');
 $router->add('POST', 'challenges/accept', 'ChallengeController@accept');
 $router->add('POST', 'challenges/delete', 'ChallengeController@delete');
+
+// API REST (interagiscono con il database MySQL via PDO)
+$router->add('POST', 'api/auth/login', 'Api\AuthApiController@login');
+$router->add('POST', 'api/auth/register', 'Api\AuthApiController@register');
+$router->add('POST', 'api/auth/logout', 'Api\AuthApiController@logout');
+$router->add('GET', 'api/auth/me', 'Api\AuthApiController@me');
+
+$router->add('GET', 'api/challenges', 'Api\ChallengeApiController@index');
+$router->add('GET', 'api/challenges/show', 'Api\ChallengeApiController@show');
+$router->add('POST', 'api/challenges/store', 'Api\ChallengeApiController@store');
+$router->add('POST', 'api/challenges/accept', 'Api\ChallengeApiController@accept');
+$router->add('POST', 'api/challenges/delete', 'Api\ChallengeApiController@delete');
+
+// API Pokemon
+$router->add('GET', 'api/pokemon/list', 'Api\PokemonApiController@list');
+$router->add('GET', 'api/pokemon/detail', 'Api\PokemonApiController@detail');
 
 // Esecuzione Request
 $url = $_GET['url'] ?? '';

@@ -18,6 +18,7 @@
     </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/pokemon/lan_challenge-/assets/js/user-menu.js?v=2"></script>
     <?php if (!empty($pageScript)) { echo $pageScript; } ?>
 </body>
