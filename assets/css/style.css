@@ -343,6 +343,11 @@ main.container {
     flex-shrink: 0;
 }
 
+#copyright {
+    position: relative;
+    top: 40px;
+}
+
 .footer::before {
     content: '';
     display: block;
