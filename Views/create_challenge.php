@@ -52,7 +52,7 @@
         // Carica lista pokémon in background senza mostrare nulla finché l'utente non scrive
         async function loadPokemonList() {
             try {
-                const response = await fetch('/pokemon/lan_challenge-/public/?url=api/pokemon/list&limit=1000');
+                const response = await fetch('<?php echo $linkPrefix ?? "?url="; ?>api/pokemon/list&limit=1000');
                 const data = await response.json();
                 pokemonCache = data.pokemons || [];
             } catch (error) {

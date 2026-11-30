@@ -1,7 +1,7 @@
                     </main>
                     <div class="screen-bottom-nav">
-                        <button type="button" class="screen-nav-pill" onclick="history.back()" aria-label="Torna indietro">◀ Indietro</button>
-                        <button type="button" class="screen-nav-pill" onclick="history.forward()" aria-label="Vai avanti">Avanti ▶</button>
+                        <button type="button" class="screen-nav-pill" onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href='?url=dashboard'; }" aria-label="Torna indietro">◀ Indietro</button>
+                        <button type="button" class="screen-nav-pill" onclick="if (window.history.length > 1) { window.history.forward(); } else { window.location.href='?url=battle/play'; }" aria-label="Vai avanti">Avanti ▶</button>
                     </div>
                 </div>
             </div>
