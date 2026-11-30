@@ -1,223 +1,148 @@
-# Challenge App MVC
+# Pokémon Challenge App
 
-Una semplice applicazione MVC per la gestione di challenge con autenticazione utente.
+Applicazione web in PHP (architettura MVC custom, senza framework) che permette agli utenti di registrarsi, sfidarsi in challenge e scegliere i propri Pokémon per le battaglie. Include anche un set di API REST.
 
-## Struttura del Progetto
+## Struttura del progetto
 
 ```
-challenge-app-mvc/
-├── config/              # Configurazione dell'applicazione
-│   └── database.php     # Parametri di connessione al database
-├── core/                # Classi core del framework MVC
-│   ├── Database.php     # Singleton per la connessione al database
-│   ├── Router.php       # Router personalizzato per le rotte
-│   ├── Controller.php   # Classe base per i controller
-│   └── Model.php        # Classe base per i model
-├── app/                 # Codice dell'applicazione
-│   ├── Controllers/     # Controller dell'applicazione
-│   ├── Models/          # Model dell'applicazione
-│   └── Views/           # Template HTML
-├── public/              # Unica directory pubblica
-│   ├── index.php        # Front controller
-│   ├── .htaccess        # Configurazione Apache
-│   └── assets/          # CSS, JS, immagini
-├── vendor/              # Dipendenze Composer
-├── composer.json        # File di configurazione Composer
-├── .gitignore           # Configurazione Git
-└── README.md            # Questo file
+pokemon_prj-biondi/
+├── api/                    # Controller delle API REST
+│   ├── AuthApiController.php
+│   ├── ChallengeApiController.php
+│   └── PokemonApiController.php
+├── app/                    # Logica applicativa
+│   ├── Models/Battle.php
+│   ├── PokemonService.php
+│   └── functions.php       # Funzioni helper
+├── config/database.php     # Configurazione database
+├── Controllers/            # Controller web
+│   ├── AuthController.php
+│   ├── AuthHelpers.php
+│   ├── ChallengeController.php
+│   ├── DashboardController.php
+│   ├── ForgotPasswordController.php
+│   └── UserController.php
+├── core/                   # Core MVC
+│   ├── Database.php        # Connessione PDO (singleton)
+│   └── Router.php          # Router
+├── Models/                 # Model (User, Challenge)
+├── Views/                  # Template PHP (layouts, login, dashboard, ...)
+├── public/                 # Document root
+│   ├── index.php           # Front controller
+│   ├── .htaccess
+│   └── assets/             # CSS, JS, immagini
+├── tests/                  # Test di battaglia
+├── database.sql            # Schema e dati di seed
+├── users.json
+├── challenges.json
+└── composer.json
 ```
+
+## Requisiti
+
+- PHP 8.0 o superiore
+- MySQL / MariaDB
+- Composer
+- Apache con `mod_rewrite` (oppure il server integrato di PHP)
 
 ## Installazione
 
-### Requisiti
-- PHP 8.0+
-- MySQL/MariaDB
-- Apache con mod_rewrite abilitato
+1. **Installa le dipendenze**
 
-### Setup
+   ```bash
+   composer install
+   ```
 
-1. **Clona il repository**
-```bash
-git clone <repository-url>
-cd challenge-app-mvc
-```
+2. **Crea il database**
 
-2. **Installa le dipendenze**
-```bash
-composer install
-```
+   Importa `database.sql` da phpMyAdmin oppure da terminale:
 
-3. **Configura il database**
+   ```bash
+   mysql -u root < database.sql
+   ```
 
-Modifica `config/database.php` con le tue credenziali:
-```php
-return [
-    'host'     => 'localhost',
-    'dbname'   => 'challenge_app_mvc',
-    'user'     => 'root',
-    'password' => '',
-];
-```
+   Lo script crea il database `challenge_app_mvc` con le tabelle `users`, `pokemons` e `challenges`, più alcuni dati di esempio.
 
-4. **Crea il database**
+   > Attenzione: lo script esegue `DROP TABLE` sulle tabelle esistenti.
 
-```sql
-CREATE DATABASE challenge_app_mvc DEFAULT CHARACTER SET utf8mb4;
+3. **Configura la connessione**
 
-USE challenge_app_mvc;
+   [config/database.php](config/database.php) legge i valori dalle variabili d'ambiente, con questi default:
 
-CREATE TABLE users (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+   | Variabile  | Default             |
+   |------------|---------------------|
+   | `DB_HOST`  | `localhost`         |
+   | `DB_NAME`  | `challenge_app_mvc` |
+   | `DB_USER`  | `root`              |
+   | `DB_PASS`  | *(vuota)*           |
 
-CREATE TABLE challenges (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    title VARCHAR(255) NOT NULL,
-    description TEXT,
-    user_id INT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-```
+4. **Avvia l'applicazione**
 
-5. **Configura Apache**
+   Con il server integrato di PHP:
 
-Assicurati che `mod_rewrite` sia abilitato e che la `DocumentRoot` punti a `public/`:
+   ```bash
+   php -S 127.0.0.1:8000 -t public
+   ```
 
-```apache
-<VirtualHost *:80>
-    ServerName challenge-app.local
-    DocumentRoot /path/to/challenge-app-mvc/public
-    
-    <Directory /path/to/challenge-app-mvc/public>
-        AllowOverride All
-        Require all granted
-    </Directory>
-</VirtualHost>
-```
+   Poi apri <http://127.0.0.1:8000/?url=login>.
 
-## Utilizzo
+   Con Apache, imposta `DocumentRoot` su `public/` e abilita `AllowOverride All`.
 
-### Rotte Disponibili
+## Routing
 
-#### Autenticazione
-- `GET /login` - Mostra il form di login
-- `POST /login` - Processa il login
-- `GET /register` - Mostra il form di registrazione
-- `POST /register` - Processa la registrazione
-- `GET /logout` - Effettua il logout
+Il front controller [public/index.php](public/index.php) legge la rotta dal parametro `url` (esempio: `?url=login`).
 
-#### Dashboard
-- `GET /dashboard` - Dashboard principale
+### Pagine web
 
-#### Challenge
-- `GET /challenge/create` - Mostra il form per creare una challenge
-- `POST /challenge/create` - Crea una nuova challenge
-- `GET /challenge/{id}` - Visualizza una challenge
+| Metodo   | Rotta                                         | Descrizione                       |
+|----------|-----------------------------------------------|-----------------------------------|
+| GET/POST | `login`                                       | Login                             |
+| GET/POST | `register`                                    | Registrazione                     |
+| GET      | `logout`                                      | Logout                            |
+| GET      | `auth/google`, `auth/github`                  | Login social                      |
+| GET/POST | `forgot-password`                             | Recupero password                 |
+| GET      | `dashboard` (o vuota)                         | Dashboard                         |
+| GET/POST | `user/profile`                                | Profilo utente                    |
+| GET/POST | `user/change-password`                        | Cambio password                   |
+| GET      | `challenges/create`                           | Form nuova challenge              |
+| POST     | `challenges/store`                            | Crea challenge                    |
+| GET      | `challenges/show`                             | Dettaglio challenge               |
+| POST     | `challenges/accept`                           | Accetta challenge                 |
+| POST     | `challenges/pokemon`                          | Seleziona il Pokémon              |
+| POST     | `challenges/delete`                           | Elimina challenge                 |
 
-### Definizione di Nuove Rotte
+### API REST
+
+| Metodo | Rotta                    | Descrizione                |
+|--------|--------------------------|----------------------------|
+| POST   | `api/auth/login`         | Login                      |
+| POST   | `api/auth/register`      | Registrazione              |
+| POST   | `api/auth/logout`        | Logout                     |
+| GET    | `api/auth/me`            | Utente corrente            |
+| GET    | `api/challenges`         | Elenco challenge           |
+| GET    | `api/challenges/show`    | Dettaglio challenge        |
+| POST   | `api/challenges/store`   | Crea challenge             |
+| POST   | `api/challenges/accept`  | Accetta challenge          |
+| POST   | `api/challenges/delete`  | Elimina challenge          |
+| GET    | `api/pokemon/list`       | Elenco Pokémon             |
+| GET    | `api/pokemon/detail`     | Dettaglio Pokémon          |
+
+### Aggiungere una rotta
 
 In `public/index.php`:
 
 ```php
-$router->get('/rotta', 'ControllerName@methodName');
-$router->post('/rotta', 'ControllerName@methodName');
-$router->put('/rotta/{id}', 'ControllerName@methodName');
-$router->delete('/rotta/{id}', 'ControllerName@methodName');
+$router->add('GET', 'percorso', 'NomeController@metodo');
 ```
 
-### Creazione di un Controller
+## Sicurezza
 
-Crea un nuovo file in `app/Controllers/YourController.php`:
-
-```php
-<?php
-namespace App\Controllers;
-
-use App\Core\Controller;
-
-class YourController extends Controller
-{
-    public function index()
-    {
-        $data = ['title' => 'Test'];
-        $this->render('view.name', $data);
-    }
-    
-    public function redirect()
-    {
-        $this->redirect('/dashboard');
-    }
-    
-    public function api()
-    {
-        $this->json(['status' => 'ok']);
-    }
-}
-```
-
-### Creazione di un Model
-
-Crea un nuovo file in `app/Models/YourModel.php`:
-
-```php
-<?php
-namespace App\Models;
-
-use App\Core\Model;
-
-class YourModel extends Model
-{
-    protected string $table = 'your_table';
-    
-    public function customQuery()
-    {
-        return $this->query("SELECT * FROM {$this->table} WHERE ...", []);
-    }
-}
-```
-
-## Funzionalità
-
-### Database (Singleton)
-```php
-use App\Core\Database;
-
-$db = Database::getInstance()->getConnection();
-$stmt = $db->prepare("SELECT * FROM users WHERE id = ?");
-$stmt->execute([$id]);
-$result = $stmt->fetch();
-```
-
-### Model Base
-- `all()` - Recupera tutti i record
-- `find($id)` - Recupera un record per ID
-- `create($data)` - Crea un nuovo record
-- `update($id, $data)` - Aggiorna un record
-- `delete($id)` - Elimina un record
-- `query($sql, $params)` - Query personalizzata
-- `queryOne($sql, $params)` - Query che ritorna un singolo record
-
-### Controller Base
-- `render($view, $data)` - Renderizza una view
-- `redirect($path)` - Reindirizza a un percorso
-- `json($data, $statusCode)` - Ritorna JSON
-- `abort($statusCode, $message)` - Ritorna un errore
-
-## Security
-
-- Usa `htmlspecialchars()` per escapare l'output HTML
-- Usa prepared statements per le query SQL
-- Valida sempre l'input dell'utente
-- Usa `password_hash()` per salvare le password
-
-## Licenza
-
-MIT
+- Le password sono salvate con `password_hash()`.
+- Le query usano prepared statement PDO.
+- L'output HTML va escapato con `htmlspecialchars()`.
+- Valida sempre l'input dell'utente.
+- Non committare credenziali: usa le variabili d'ambiente (`.env` è già nel `.gitignore`).
 
 ## Autore
 
-Emanuele Demos
+Marco Biondi
