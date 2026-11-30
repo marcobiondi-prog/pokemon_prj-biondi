@@ -181,7 +181,7 @@
 
                 <!-- Dock Mosse (Proposal 3) -->
                 <div class="arena-move-dock">
-                    <a href="/pokemon/lan_challenge-/public/?url=battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=physical"
+                    <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=physical"
                        class="move-btn move-btn-physical"
                        data-gif="<?php echo htmlspecialchars($physicalMove['gif']); ?>"
                        data-target="<?php echo $nextTargetSide; ?>"
@@ -194,7 +194,7 @@
                     </a>
 
                     <?php if ($canUseSpecial): ?>
-                        <a href="/pokemon/lan_challenge-/public/?url=battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=special"
+                        <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=special"
                            class="move-btn move-btn-special"
                            data-gif="<?php echo htmlspecialchars($specialMove['gif']); ?>"
                            data-target="<?php echo $nextTargetSide; ?>"
@@ -258,11 +258,14 @@
                                     <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP1Id; ?>.png" alt="<?php echo htmlspecialchars($rbP1Name); ?>">
                                     <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP2Id; ?>.png" alt="<?php echo htmlspecialchars($rbP2Name); ?>">
                                 </div>
-                                <?php if ($rbDone): ?>
-                                    <a href="/pokemon/lan_challenge-/public/?url=battle/result&id=<?php echo (int) $rb['id']; ?>" class="dex-action-btn">Risultato</a>
-                                <?php else: ?>
-                                    <a href="/pokemon/lan_challenge-/public/?url=battle/play&id=<?php echo (int) $rb['id']; ?>" class="dex-action-btn">Continua</a>
-                                <?php endif; ?>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <?php if ($rbDone): ?>
+                                        <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/result&id=<?php echo (int) $rb['id']; ?>" class="dex-action-btn">Risultato</a>
+                                    <?php else: ?>
+                                        <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $rb['id']; ?>" class="dex-action-btn">Continua</a>
+                                    <?php endif; ?>
+                                    <button type="button" class="dex-action-btn dex-action-danger" onclick="confirmDeleteBattle(<?php echo (int) $rb['id']; ?>, '<?php echo htmlspecialchars($rbP1Name . ' vs ' . $rbP2Name, ENT_QUOTES); ?>')" title="Elimina questo combattimento">🗑️ Elimina</button>
+                                </div>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -272,6 +275,12 @@
 
         <script>
         let attackInProgress = false;
+
+        function confirmDeleteBattle(id, title) {
+            if (confirm('Sei sicuro di voler eliminare il combattimento ' + title + '?')) {
+                window.location.href = '<?php echo $linkPrefix ?? "?url="; ?>battle/delete&id=' + id;
+            }
+        }
 
         window.addEventListener('load', function () {
             document.querySelectorAll('.battle-fx-overlay.active').forEach(function (el) {

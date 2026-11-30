@@ -366,6 +366,8 @@ body {
 /* User Menu Pill */
 .user-menu {
     position: relative;
+    display: inline-flex;
+    justify-content: center;
 }
 
 .user-menu-toggle {
@@ -405,15 +407,31 @@ body {
 .user-menu-dropdown {
     display: none;
     position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    min-width: 205px;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    top: calc(100% + 10px);
+    min-width: 220px;
+    max-width: calc(100vw - 32px);
     background: #ffffff;
     border: 1px solid var(--ui-border);
-    border-radius: 14px;
-    box-shadow: 0 14px 34px rgba(20, 27, 45, 0.14);
-    padding: 6px;
-    z-index: 100;
+    border-radius: 16px;
+    box-shadow: 0 16px 36px rgba(20, 27, 45, 0.16);
+    padding: 8px;
+    z-index: 1000;
+}
+
+.user-menu-dropdown::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 12px;
+    height: 12px;
+    background: #ffffff;
+    border-top: 1px solid var(--ui-border);
+    border-left: 1px solid var(--ui-border);
 }
 
 .user-menu.open .user-menu-dropdown {
@@ -1632,16 +1650,31 @@ h3 {
         font-size: 12.5px;
     }
 
+    .user-menu {
+        margin: 4px auto 0;
+        display: flex;
+        justify-content: center;
+        width: auto;
+    }
+
     .user-menu-toggle {
-        padding: 4px 10px 4px 6px;
-        font-size: 12.5px;
-        gap: 6px;
+        padding: 5px 12px 5px 6px;
+        font-size: 13px;
+        gap: 8px;
     }
 
     .user-avatar {
         width: 26px;
         height: 26px;
         font-size: 12px;
+    }
+
+    .user-menu-dropdown {
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        min-width: 240px;
+        max-width: calc(100vw - 32px);
     }
 
     .studio-main {

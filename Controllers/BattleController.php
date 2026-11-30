@@ -354,4 +354,26 @@ class BattleController
 
         return $chart[$atkType][$defType] ?? 1.0;
     }
+
+    /**
+     * Delete a battle and redirect back.
+     */
+    public function delete(): void
+    {
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
+        }
+
+        $battleId = (int) ($_POST['battle_id'] ?? $_GET['id'] ?? 0);
+        if ($battleId > 0) {
+            $this->battleModel->deleteBattle($battleId);
+            $_SESSION['success'] = 'Combattimento eliminato con successo!';
+        } else {
+            $_SESSION['error'] = 'ID combattimento non valido';
+        }
+
+        header('Location: /pokemon/lan_challenge-/public/?url=dashboard');
+        exit;
+    }
 }

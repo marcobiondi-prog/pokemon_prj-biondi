@@ -102,10 +102,11 @@
                                         </div>
                                         <div class="dex-row-actions">
                                             <?php if ($isCompleted): ?>
-                                                <a href="/pokemon/lan_challenge-/public/?url=battle/result&id=<?php echo (int) $battle['id']; ?>" class="dex-action-btn">Risultato</a>
+                                                <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/result&id=<?php echo (int) $battle['id']; ?>" class="dex-action-btn">Risultato</a>
                                             <?php else: ?>
-                                                <a href="/pokemon/lan_challenge-/public/?url=battle/play&id=<?php echo (int) $battle['id']; ?>" class="dex-action-btn dex-action-primary">Continua</a>
+                                                <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $battle['id']; ?>" class="dex-action-btn dex-action-primary">Continua</a>
                                             <?php endif; ?>
+                                            <button type="button" class="dex-action-btn dex-action-danger" onclick="confirmDeleteBattle(<?php echo (int) $battle['id']; ?>, '<?php echo htmlspecialchars($p1Name . ' vs ' . $p2Name, ENT_QUOTES); ?>')" title="Elimina questo combattimento">🗑️ Elimina</button>
                                         </div>
                                     </div>
                                     <div class="dex-row-visual">
@@ -280,10 +281,9 @@
         }
     });
 
-    // Chiude il modal con il tasto ESC
-    window.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            closeDeleteModal();
+    function confirmDeleteBattle(id, title) {
+        if (confirm('Sei sicuro di voler eliminare il combattimento ' + title + '?')) {
+            window.location.href = '<?php echo $linkPrefix ?? "?url="; ?>battle/delete&id=' + id;
         }
-    });
+    }
 </script>

@@ -197,10 +197,17 @@ class BattleModel
             if ($pokemon) {
                 return $pokemon;
             }
+    /**
+     * Delete a battle by ID.
+     */
+    public function deleteBattle(int $battleId): bool
+    {
+        try {
+            $stmt = $this->pdo->prepare("DELETE FROM battles WHERE id = :id");
+            return $stmt->execute([':id' => $battleId]);
         } catch (PDOException $e) {
-            error_log('BattleModel::getPokemonById error: ' . $e->getMessage());
+            error_log('BattleModel::deleteBattle error: ' . $e->getMessage());
+            return false;
         }
-
-        return function_exists('findPokemonById') ? \findPokemonById($pokemonId) : null;
     }
 }
