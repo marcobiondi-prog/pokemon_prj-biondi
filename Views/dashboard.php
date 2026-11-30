@@ -18,20 +18,38 @@
                 </div>
             <?php endif; ?>
 
-            <div class="studio-dash-grid">
-                <!-- Colonna Sinistra: Le tue Challenge -->
-                <section class="studio-panel">
+            <?php
+            $activeTab = $_GET['tab'] ?? 'challenges';
+            ?>
+            <!-- Switcher Sezioni: Dividi Challenge e Battaglie -->
+            <div class="dash-section-switcher" role="tablist" aria-label="Filtro sezioni">
+                <button type="button" class="dash-switcher-btn <?php echo ($activeTab === 'challenges') ? 'is-active' : ''; ?>" id="tab-btn-challenges" onclick="switchDashboardTab('challenges')">
+                    🎯 Le tue Challenge
+                    <span class="studio-count-badge"><?php echo count($challenges); ?></span>
+                </button>
+                <button type="button" class="dash-switcher-btn <?php echo ($activeTab === 'battles') ? 'is-active' : ''; ?>" id="tab-btn-battles" onclick="switchDashboardTab('battles')">
+                    ⚔️ Storico Battaglie
+                    <span class="studio-count-badge blue"><?php echo count($battles ?? []); ?></span>
+                </button>
+                <button type="button" class="dash-switcher-btn <?php echo ($activeTab === 'all') ? 'is-active' : ''; ?>" id="tab-btn-all" onclick="switchDashboardTab('all')">
+                    Tutte
+                </button>
+            </div>
+
+            <div class="studio-dash-grid" id="dashboard-grid">
+                <!-- Sezione 1: Le tue Challenge -->
+                <section class="studio-panel" id="panel-challenges">
                     <div class="studio-panel-header">
                         <h3 class="studio-panel-title">
                             🎯 Le tue Challenge
                             <span class="studio-count-badge"><?php echo count($challenges); ?></span>
                         </h3>
-                        <a href="/pokemon/lan_challenge-/public/?url=challenges/create" class="dex-action-btn dex-action-primary">+ Nuova</a>
+                        <a href="<?php echo $linkPrefix ?? '?url='; ?>challenges/create" class="dex-action-btn dex-action-primary">+ Nuova</a>
                     </div>
 
                     <?php if (empty($challenges)): ?>
                         <div class="alert alert-info" style="margin-bottom: 0;">
-                            <p style="margin: 0;">Non hai ancora creato nessuna challenge. <a href="/pokemon/lan_challenge-/public/?url=challenges/create">Creane una ora</a></p>
+                            <p style="margin: 0;">Non hai ancora creato nessuna challenge. <a href="<?php echo $linkPrefix ?? '?url='; ?>challenges/create">Creane una ora</a></p>
                         </div>
                     <?php else: ?>
                         <div class="dex-list">
@@ -50,7 +68,7 @@
                                             <div class="dex-progress-fill" style="width: <?php echo (int) $progress; ?>%"></div>
                                         </div>
                                         <div class="dex-row-actions">
-                                            <a href="/pokemon/lan_challenge-/public/?url=challenges/show&id=<?php echo (int) $challenge['id']; ?>" class="dex-action-btn">Visualizza</a>
+                                            <a href="<?php echo $linkPrefix ?? '?url='; ?>challenges/show&id=<?php echo (int) $challenge['id']; ?>" class="dex-action-btn">Visualizza</a>
                                             <button type="button" class="dex-action-btn dex-action-danger" onclick="showDeleteConfirmation(<?php echo (int) $challenge['id']; ?>, '<?php echo htmlspecialchars($challenge['title'], ENT_QUOTES); ?>')">Elimina</button>
                                         </div>
                                     </div>
@@ -63,19 +81,19 @@
                     <?php endif; ?>
                 </section>
 
-                <!-- Colonna Destra: Storico Battaglie Pokémon -->
-                <section class="studio-panel">
+                <!-- Sezione 2: Storico Battaglie Pokémon -->
+                <section class="studio-panel" id="panel-battles">
                     <div class="studio-panel-header">
                         <h3 class="studio-panel-title">
                             ⚔️ Storico Battaglie
                             <span class="studio-count-badge blue"><?php echo count($battles ?? []); ?></span>
                         </h3>
-                        <a href="/pokemon/lan_challenge-/public/?url=battle/create" class="dex-action-btn dex-action-primary">+ Battaglia</a>
+                        <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/create" class="dex-action-btn dex-action-primary">+ Battaglia</a>
                     </div>
 
                     <?php if (empty($battles)): ?>
                         <div class="alert alert-info" style="margin-bottom: 0;">
-                            <p style="margin: 0;">Nessuna battaglia ancora giocata. <a href="/pokemon/lan_challenge-/public/?url=battle/create">Inizia la tua prima battaglia!</a></p>
+                            <p style="margin: 0;">Nessuna battaglia ancora giocata. <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/create">Inizia la tua prima battaglia!</a></p>
                         </div>
                     <?php else: ?>
                         <div class="dex-list">
@@ -286,4 +304,40 @@
             window.location.href = '<?php echo $linkPrefix ?? "?url="; ?>battle/delete&id=' + id;
         }
     }
+
+    function switchDashboardTab(tab) {
+        const pChallenges = document.getElementById('panel-challenges');
+        const pBattles = document.getElementById('panel-battles');
+        const grid = document.getElementById('dashboard-grid');
+        const btnChallenges = document.getElementById('tab-btn-challenges');
+        const btnBattles = document.getElementById('tab-btn-battles');
+        const btnAll = document.getElementById('tab-btn-all');
+
+        [btnChallenges, btnBattles, btnAll].forEach(function (b) {
+            if (b) b.classList.remove('is-active');
+        });
+
+        if (tab === 'challenges') {
+            if (pChallenges) pChallenges.style.display = 'block';
+            if (pBattles) pBattles.style.display = 'none';
+            if (grid) grid.style.gridTemplateColumns = '1fr';
+            if (btnChallenges) btnChallenges.classList.add('is-active');
+        } else if (tab === 'battles') {
+            if (pChallenges) pChallenges.style.display = 'none';
+            if (pBattles) pBattles.style.display = 'block';
+            if (grid) grid.style.gridTemplateColumns = '1fr';
+            if (btnBattles) btnBattles.classList.add('is-active');
+        } else {
+            if (pChallenges) pChallenges.style.display = 'block';
+            if (pBattles) pBattles.style.display = 'block';
+            if (grid) grid.style.gridTemplateColumns = '';
+            if (btnAll) btnAll.classList.add('is-active');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab') || 'challenges';
+        switchDashboardTab(tab);
+    });
 </script>
