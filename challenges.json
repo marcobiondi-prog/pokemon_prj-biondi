@@ -31,19 +31,6 @@
         "id": 3
     },
     {
-        "title": "attack",
-        "description": "Test- 2",
-        "challenger_id": 9001,
-        "challenged_id": 1,
-        "pokemon_challenger_id": 2,
-        "pokemon_challenged_id": null,
-        "progress_challenger": 0,
-        "progress_challenged": 0,
-        "status": "pending",
-        "created_at": "2026-09-14 00:03:21",
-        "id": 4
-    },
-    {
         "title": "forza-velocit\u00e0-tempo",
         "description": "pokemon veloce ma poco resistente.\r\nattacchi  deboli resistena minima ",
         "challenger_id": 3,
