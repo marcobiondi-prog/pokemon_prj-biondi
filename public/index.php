@@ -48,6 +48,12 @@ $router->add('GET', 'challenges/show', 'ChallengeController@show');
 $router->add('POST', 'challenges/accept', 'ChallengeController@accept');
 $router->add('POST', 'challenges/delete', 'ChallengeController@delete');
 
+// Rotte Battles
+$router->add('GET', 'battle/create', 'BattleController@create');
+$router->add('POST', 'battle/store', 'BattleController@store');
+$router->add('GET', 'battle/play', 'BattleController@play');
+$router->add('GET', 'battle/result', 'BattleController@result');
+
 // API REST (interagiscono con il database MySQL via PDO)
 $router->add('POST', 'api/auth/login', 'Api\AuthApiController@login');
 $router->add('POST', 'api/auth/register', 'Api\AuthApiController@register');

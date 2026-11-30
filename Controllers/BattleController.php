@@ -1,0 +1,357 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\BattleModel;
+
+/**
+ * Controller for managing Pokémon battles with:
+ * - Physical vs Special moves
+ * - Animated GIF effects
+ * - Critical hits (scaled by Speed)
+ * - Special Energy bar (0-100%, +35% on Physical, -50% on Special)
+ */
+class BattleController
+{
+    private const SPECIAL_ENERGY_COST = 50;
+    private const PHYSICAL_ENERGY_GAIN = 35;
+    private const STARTING_ENERGY = 50;
+    private const MAX_ENERGY = 100;
+
+    private BattleModel $battleModel;
+
+    public function __construct()
+    {
+        $this->battleModel = new BattleModel();
+    }
+
+    /** Show form to start a new battle */
+    public function create(): void
+    {
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
+        }
+
+        $user = getCurrentUser();
+        $opponents = getOtherUsers((int) $user['id']);
+        $pokemons = $this->battleModel->getAllPokemons();
+
+        include __DIR__ . '/../Views/battle_create.php';
+    }
+
+    /** Store a new battle in the DB */
+    public function store(): void
+    {
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
+        }
+
+        $user = getCurrentUser();
+        $challengerId = (int) ($user['id'] ?? 0);
+        $challengedId = (int) ($_POST['challenged_id'] ?? 0);
+        $pokemonChallengerId = (int) ($_POST['pokemon_challenger_id'] ?? 0);
+        $pokemonChallengedId = (int) ($_POST['pokemon_challenged_id'] ?? 0);
+
+        if (!$challengerId || !$challengedId || !$pokemonChallengerId) {
+            $_SESSION['error'] = 'Seleziona un avversario e il tuo Pokémon';
+            header('Location: /pokemon/lan_challenge-/public/?url=battle/create');
+            exit;
+        }
+
+        // Se il Pokémon dell'avversario non è specificato, ne assegna uno casuale dal DB
+        if (!$pokemonChallengedId) {
+            $allPokemons = $this->battleModel->getAllPokemons();
+            $pool = array_values(array_filter(
+                $allPokemons,
+                fn($p) => (int) $p['id'] !== $pokemonChallengerId
+            ));
+            if (empty($pool)) {
+                $pool = $allPokemons;
+            }
+            $randomOpponent = $pool[array_rand($pool)];
+            $pokemonChallengedId = (int) $randomOpponent['id'];
+        }
+
+        $battleId = $this->battleModel->createBattle(
+            $challengerId,
+            $challengedId,
+            $pokemonChallengerId,
+            $pokemonChallengedId
+        );
+
+        unset($_SESSION['battle_state'][$battleId]);
+
+        $_SESSION['success'] = 'Battaglia creata! Usa Attacchi Fisici per ricaricare energia e Attacchi Speciali per colpire forte!';
+        header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId);
+        exit;
+    }
+
+    /** Display battle arena and execute a physical or special attack when action=attack */
+    public function play(): void
+    {
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
+        }
+
+        $user = getCurrentUser();
+        $battleId = (int) ($_GET['id'] ?? 0);
+        $battle = $this->battleModel->getBattle($battleId);
+
+        if (!$battle) {
+            $_SESSION['error'] = 'Battaglia non trovata';
+            header('Location: /pokemon/lan_challenge-/public/');
+            exit;
+        }
+
+        if ($battle['status'] === 'completed') {
+            header('Location: /pokemon/lan_challenge-/public/?url=battle/result&id=' . $battleId);
+            exit;
+        }
+
+        $p1 = $this->battleModel->getPokemonById((int) $battle['pokemon_challenger_id']);
+        $p2 = $this->battleModel->getPokemonById((int) $battle['pokemon_challenged_id']);
+
+        if (!$p1 || !$p2) {
+            $_SESSION['error'] = 'Pokémon della battaglia non trovati';
+            header('Location: /pokemon/lan_challenge-/public/');
+            exit;
+        }
+
+        if (!isset($_SESSION['battle_state'][$battleId])) {
+            $_SESSION['battle_state'][$battleId] = [
+                'p1_max_hp'   => (int) $p1['hp'],
+                'p2_max_hp'   => (int) $p2['hp'],
+                'p1_hp'       => (int) $p1['hp'],
+                'p2_hp'       => (int) $p2['hp'],
+                'p1_energy'   => self::STARTING_ENERGY,
+                'p2_energy'   => self::STARTING_ENERGY,
+                'log'         => [],
+                'last_attack' => null,
+            ];
+        }
+
+        $state = &$_SESSION['battle_state'][$battleId];
+        // Ensure energy keys exist for older sessions
+        $state['p1_energy'] = $state['p1_energy'] ?? self::STARTING_ENERGY;
+        $state['p2_energy'] = $state['p2_energy'] ?? self::STARTING_ENERGY;
+
+        $p1['hp'] = $state['p1_hp'];
+        $p2['hp'] = $state['p2_hp'];
+
+        // Execute attack only when explicitly requested
+        if (($_GET['action'] ?? '') === 'attack') {
+            $moveType = ($_GET['move_type'] ?? 'physical') === 'special' ? 'special' : 'physical';
+            $turn = (int) $battle['turn'];
+            $isP1Turn = ($turn % 2 === 1);
+
+            $attacker = $isP1Turn ? $p1 : $p2;
+            $defender = $isP1Turn ? $p2 : $p1;
+            $energyKey = $isP1Turn ? 'p1_energy' : 'p2_energy';
+
+            // Validate Special Attack energy cost
+            if ($moveType === 'special' && $state[$energyKey] < self::SPECIAL_ENERGY_COST) {
+                $_SESSION['error'] = "{$attacker['nome']} non ha abbastanza energia ({$state[$energyKey]}% / " . self::SPECIAL_ENERGY_COST . "%). Usa un Attacco Fisico per ricaricare!";
+                header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId);
+                exit;
+            }
+
+            // Update energy bar
+            if ($moveType === 'special') {
+                $state[$energyKey] = max(0, $state[$energyKey] - self::SPECIAL_ENERGY_COST);
+            } else {
+                $state[$energyKey] = min(self::MAX_ENERGY, $state[$energyKey] + self::PHYSICAL_ENERGY_GAIN);
+            }
+
+            $moveInfo = $this->getMoveForPokemon($attacker, $moveType);
+            [$damage, $effectivenessNote, $isCrit] = $this->calculateDamage($attacker, $defender, $moveType);
+
+            if ($isP1Turn) {
+                $state['p2_hp'] = max(0, $state['p2_hp'] - $damage);
+                $p2['hp'] = $state['p2_hp'];
+                $remainingHp = $p2['hp'];
+                $targetSide = 'p2';
+            } else {
+                $state['p1_hp'] = max(0, $state['p1_hp'] - $damage);
+                $p1['hp'] = $state['p1_hp'];
+                $remainingHp = $p1['hp'];
+                $targetSide = 'p1';
+            }
+
+            $categoryLabel = $moveType === 'special' ? 'Speciale' : 'Fisico';
+            $critLabel = $isCrit ? ' 💥 COLPO CRITICO!' : '';
+            $logEntry = "Turno {$turn}: {$attacker['nome']} usa {$moveInfo['name']} ({$categoryLabel}) su {$defender['nome']} infliggendo {$damage} danni{$critLabel}{$effectivenessNote} (HP rimasti: {$remainingHp}).";
+            $state['log'][] = $logEntry;
+
+            $state['last_attack'] = [
+                'target'        => $targetSide,
+                'attacker_name' => $attacker['nome'],
+                'defender_name' => $defender['nome'],
+                'move_name'     => $moveInfo['name'],
+                'category'      => $categoryLabel,
+                'move_type'     => $moveType,
+                'damage'        => $damage,
+                'is_crit'       => $isCrit,
+                'note'          => $effectivenessNote,
+                'gif'           => $moveInfo['gif'],
+                'turn'          => $turn,
+            ];
+
+            $nextTurn = $turn + 1;
+            $this->battleModel->updateTurn($battleId, $nextTurn, 'ongoing');
+            $battle['turn'] = $nextTurn;
+
+            if ($remainingHp <= 0) {
+                $state['log'][] = "{$defender['nome']} è esausto! {$attacker['nome']} vince la battaglia!";
+                $this->battleModel->completeBattle($battleId, (int) $attacker['id'], (int) $defender['id']);
+                header('Location: /pokemon/lan_challenge-/public/?url=battle/result&id=' . $battleId);
+                exit;
+            }
+
+            header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId);
+            exit;
+        }
+
+        $p1MaxHp = $state['p1_max_hp'];
+        $p2MaxHp = $state['p2_max_hp'];
+        $p1Energy = $state['p1_energy'];
+        $p2Energy = $state['p2_energy'];
+        $battleLog = $state['log'];
+        $lastAttack = $state['last_attack'] ?? null;
+        $state['last_attack'] = null;
+
+        $currentTurn = (int) $battle['turn'];
+        $isP1Turn = ($currentTurn % 2 === 1);
+        $currentAttacker = $isP1Turn ? $p1 : $p2;
+        $currentEnergy = $isP1Turn ? $p1Energy : $p2Energy;
+        $canUseSpecial = $currentEnergy >= self::SPECIAL_ENERGY_COST;
+        $specialCost = self::SPECIAL_ENERGY_COST;
+        $physicalGain = self::PHYSICAL_ENERGY_GAIN;
+
+        $physicalMove = $this->getMoveForPokemon($currentAttacker, 'physical');
+        $specialMove = $this->getMoveForPokemon($currentAttacker, 'special');
+        $recentBattles = $this->battleModel->getBattlesByUser((int) $user['id'], 5);
+
+        include __DIR__ . '/../Views/battle_play.php';
+    }
+
+    /** Show final result of the battle */
+    public function result(): void
+    {
+        if (!isLoggedIn()) {
+            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            exit;
+        }
+
+        $user = getCurrentUser();
+        $battleId = (int) ($_GET['id'] ?? 0);
+        $battle = $this->battleModel->getBattle($battleId);
+
+        if (!$battle) {
+            $_SESSION['error'] = 'Battaglia non trovata';
+            header('Location: /pokemon/lan_challenge-/public/');
+            exit;
+        }
+
+        $winnerPokemon = $this->battleModel->getPokemonById((int) $battle['pokemon_challenger_id']);
+        $loserPokemon  = $this->battleModel->getPokemonById((int) $battle['pokemon_challenged_id']);
+        $battleLog     = $_SESSION['battle_state'][$battleId]['log'] ?? [];
+        $lastAttack    = $_SESSION['battle_state'][$battleId]['last_attack'] ?? null;
+
+        include __DIR__ . '/../Views/battle_result.php';
+    }
+
+    /**
+     * Returns move name, category, and animated GIF URL for a Pokémon's physical or special attack.
+     */
+    private function getMoveForPokemon(array $pokemon, string $moveType): array
+    {
+        $baseGifPath = '/pokemon/lan_challenge-/assets/img/attacks/';
+        $tipo = (string) ($pokemon['tipo_primario'] ?? '');
+
+        if ($moveType === 'physical') {
+            $physicalNames = [
+                'Fuoco'   => 'Graffio',
+                'Acqua'   => 'Azione',
+                'Erba'    => 'Frustata',
+                'Insetto' => 'Azione',
+            ];
+
+            return [
+                'name'     => $physicalNames[$tipo] ?? 'Colpo Fisico',
+                'category' => 'Fisico',
+                'gif'      => $baseGifPath . 'physical_slash.gif',
+                'stat'     => (int) ($pokemon['attacco'] ?? 50),
+            ];
+        }
+
+        $specialMap = [
+            'Fuoco'   => ['name' => 'Lanciafiamme', 'gif' => 'fire_blast.gif'],
+            'Acqua'   => ['name' => 'Idropompa',    'gif' => 'water_pulse.gif'],
+            'Erba'    => ['name' => 'Foglielama',   'gif' => 'grass_storm.gif'],
+            'Insetto' => ['name' => 'Ronzio',       'gif' => 'bug_beam.gif'],
+        ];
+
+        $chosen = $specialMap[$tipo] ?? ['name' => 'Raggio Energia', 'gif' => 'special_beam.gif'];
+
+        return [
+            'name'     => $chosen['name'],
+            'category' => 'Speciale',
+            'gif'      => $baseGifPath . $chosen['gif'],
+            'stat'     => (int) ($pokemon['sp_attacco'] ?? 50),
+        ];
+    }
+
+    /**
+     * Calculate damage based on Physical (ATK vs DEF) or Special (SP.ATK vs SP.DEF + type effectiveness)
+     * plus Speed-scaled critical hit chance (1.5x damage).
+     *
+     * @return array{0: int, 1: string, 2: bool}
+     */
+    private function calculateDamage(array $attacker, array $defender, string $moveType): array
+    {
+        if ($moveType === 'special') {
+            $atkStat = (int) ($attacker['sp_attacco'] ?? $attacker['attacco'] ?? 50);
+            $defStat = (int) ($defender['sp_difesa'] ?? $defender['difesa'] ?? 50);
+            $base = max(6, (int) round(($atkStat * 0.52) - ($defStat * 0.24)));
+            $multiplier = $this->getTypeMultiplier(
+                (string) ($attacker['tipo_primario'] ?? ''),
+                (string) ($defender['tipo_primario'] ?? '')
+            );
+        } else {
+            $atkStat = (int) ($attacker['attacco'] ?? 50);
+            $defStat = (int) ($defender['difesa'] ?? 50);
+            $base = max(5, (int) round(($atkStat * 0.5) - ($defStat * 0.25)));
+            $multiplier = 1.0;
+        }
+
+        $speed = (int) ($attacker['velocita'] ?? 50);
+        $critChance = min(35, max(12, (int) round(10 + ($speed / 5))));
+        $isCrit = random_int(1, 100) <= $critChance;
+        $critMultiplier = $isCrit ? 1.5 : 1.0;
+
+        $damage = max(1, (int) round($base * $multiplier * $critMultiplier));
+        $note = '';
+        if ($multiplier > 1.0) {
+            $note = ' — È superefficace!';
+        } elseif ($multiplier < 1.0) {
+            $note = ' — Non è molto efficace...';
+        }
+
+        return [$damage, $note, $isCrit];
+    }
+
+    private function getTypeMultiplier(string $atkType, string $defType): float
+    {
+        $chart = [
+            'Fuoco'   => ['Erba' => 1.5, 'Insetto' => 1.5, 'Acqua' => 0.75, 'Fuoco' => 0.75],
+            'Acqua'   => ['Fuoco' => 1.5, 'Erba' => 0.75, 'Acqua' => 0.75],
+            'Erba'    => ['Acqua' => 1.5, 'Fuoco' => 0.75, 'Insetto' => 0.75, 'Erba' => 0.75],
+            'Insetto' => ['Erba' => 1.5, 'Fuoco' => 0.75],
+        ];
+
+        return $chart[$atkType][$defType] ?? 1.0;
+    }
+}

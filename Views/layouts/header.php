@@ -1,57 +1,105 @@
 <?php
 $navUser = function_exists('getCurrentUser') ? getCurrentUser() : null;
+$currentUrl = $_GET['url'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($title ?? 'Challenge App'); ?></title>
+    <title><?php echo htmlspecialchars($title ?? 'PokéChallenge — Pokédex Arena'); ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=30">
+    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=46">
 </head>
 <body>
     <div class="pokedex-frame">
-    <div class="pokedex-body">
-    <nav class="navbar">
-        <div class="container">
-            <?php if ($navUser && empty($hideNavUserMenu)): ?>
-                <div class="user-menu">
-                    <button type="button" class="user-menu-toggle">
-                        <span class="user-avatar"><?php echo htmlspecialchars(strtoupper(substr($navUser['name'] ?? 'U', 0, 1))); ?></span>
-                        <?php echo htmlspecialchars($navUser['name'] ?? 'Utente'); ?>
-                        <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <div class="user-menu-dropdown">
-                        <a href="/pokemon/lan_challenge-/public/" class="user-menu-item">
-                            <span class="user-menu-item-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0-8-8"></path><path d="M12 12 8 10"></path><path d="M12 12V6"></path></svg>
-                            </span>
-                            Dashboard
-                        </a>
-                        <a href="/pokemon/lan_challenge-/public/?url=challenges/create" class="user-menu-item">
-                            <span class="user-menu-item-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
-                            </span>
-                            Crea Challenge
-                        </a>
-                        <a href="/pokemon/lan_challenge-/public/?url=user/profile" class="user-menu-item">
-                            <span class="user-menu-item-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            </span>
-                            Il Mio Profilo
-                        </a>
-                        <div class="user-menu-divider"></div>
-                        <a href="/pokemon/lan_challenge-/public/?url=logout" class="user-menu-item logout">
-                            <span class="user-menu-item-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                            </span>
-                            Esci
-                        </a>
-                    </div>
+        <div class="pokedex-shell">
+            <!-- Hardware Top-Left Lens & 3 LEDs + Centered Title (Proposal 1) -->
+            <div class="pokedex-hardware-top" aria-hidden="true">
+                <span class="pokedex-lens"></span>
+                <div class="pokedex-leds">
+                    <span class="pokedex-led red"></span>
+                    <span class="pokedex-led yellow"></span>
+                    <span class="pokedex-led green"></span>
                 </div>
-            <?php endif; ?>
-        </div>
-    </nav>
+            </div>
+            <div class="pokedex-shell-title">POKÉDEX ARENA SYSTEM</div>
 
-    <main class="container">
+            <!-- Hardware Side Grips (Proposal 1) -->
+            <span class="pokedex-grip pokedex-grip-left" aria-hidden="true"></span>
+            <span class="pokedex-grip pokedex-grip-right" aria-hidden="true"></span>
+
+            <!-- Metallic Bezel + Inner Minimalist Studio Screen (Proposal 3) -->
+            <div class="pokedex-bezel">
+                <div class="pokedex-screen">
+                    <header class="studio-topbar">
+                        <a href="/pokemon/lan_challenge-/public/" class="studio-brand">
+                            <svg class="studio-pokeball" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="16" cy="16" r="14" fill="#FFFFFF" stroke="#141B2D" stroke-width="2.5"/>
+                                <path d="M2 16C2 8.268 8.268 2 16 2C23.732 2 30 8.268 30 16H2Z" fill="#EF4444" stroke="#141B2D" stroke-width="2.5"/>
+                                <line x1="2" y1="16" x2="30" y2="16" stroke="#141B2D" stroke-width="2.5"/>
+                                <circle cx="16" cy="16" r="4.5" fill="#FFFFFF" stroke="#141B2D" stroke-width="2.5"/>
+                            </svg>
+                            <span>PokéChallenge</span>
+                        </a>
+
+                        <?php if ($navUser): ?>
+                            <nav class="studio-nav-pills" aria-label="Navigazione principale">
+                                <a href="/pokemon/lan_challenge-/public/" class="studio-nav-link <?php echo ($currentUrl === '' || $currentUrl === 'dashboard') ? 'is-active' : ''; ?>">
+                                    Dashboard
+                                </a>
+                                <a href="/pokemon/lan_challenge-/public/?url=challenges/create" class="studio-nav-link <?php echo str_starts_with($currentUrl, 'challenges') ? 'is-active' : ''; ?>">
+                                    Crea Challenge
+                                </a>
+                                <a href="/pokemon/lan_challenge-/public/?url=battle/create" class="studio-nav-link <?php echo str_starts_with($currentUrl, 'battle') ? 'is-active' : ''; ?>">
+                                    Battaglia
+                                </a>
+                            </nav>
+
+                            <div class="user-menu">
+                                <button type="button" class="user-menu-toggle">
+                                    <span class="user-avatar"><?php echo htmlspecialchars(strtoupper(substr($navUser['name'] ?? 'U', 0, 1))); ?></span>
+                                    <span><?php echo htmlspecialchars($navUser['name'] ?? 'Trainer'); ?></span>
+                                    <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </button>
+                                <div class="user-menu-dropdown">
+                                    <a href="/pokemon/lan_challenge-/public/" class="user-menu-item">
+                                        <span class="user-menu-item-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0-8-8"></path><path d="M12 12 8 10"></path><path d="M12 12V6"></path></svg>
+                                        </span>
+                                        Dashboard
+                                    </a>
+                                    <a href="/pokemon/lan_challenge-/public/?url=challenges/create" class="user-menu-item">
+                                        <span class="user-menu-item-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+                                        </span>
+                                        Crea Challenge
+                                    </a>
+                                    <a href="/pokemon/lan_challenge-/public/?url=battle/create" class="user-menu-item">
+                                        <span class="user-menu-item-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                        </span>
+                                        Battaglia Pokémon
+                                    </a>
+                                    <a href="/pokemon/lan_challenge-/public/?url=user/profile" class="user-menu-item">
+                                        <span class="user-menu-item-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                        </span>
+                                        Il Mio Profilo
+                                    </a>
+                                    <div class="user-menu-divider"></div>
+                                    <a href="/pokemon/lan_challenge-/public/?url=logout" class="user-menu-item logout">
+                                        <span class="user-menu-item-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                        </span>
+                                        Esci
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </header>
+
+                    <main class="studio-main">

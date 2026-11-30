@@ -18,49 +18,105 @@
                 </div>
             <?php endif; ?>
 
-            <div class="dex-topbar">
-                <a href="/pokemon/lan_challenge-/public/?url=challenges/create" class="dex-icon-btn" title="Crea nuova challenge" aria-label="Crea nuova challenge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-                </a>
-                <div class="dex-tab dex-tab-user">
-                    <?php include __DIR__ . '/layouts/account-tab.php'; ?>
-                </div>
-                <div class="dex-count"><?php echo count($challenges); ?></div>
-            </div>
+            <div class="studio-dash-grid">
+                <!-- Colonna Sinistra: Le tue Challenge -->
+                <section class="studio-panel">
+                    <div class="studio-panel-header">
+                        <h3 class="studio-panel-title">
+                            🎯 Le tue Challenge
+                            <span class="studio-count-badge"><?php echo count($challenges); ?></span>
+                        </h3>
+                        <a href="/pokemon/lan_challenge-/public/?url=challenges/create" class="dex-action-btn dex-action-primary">+ Nuova</a>
+                    </div>
 
-            <?php if (empty($challenges)): ?>
-                <div class="alert alert-info">
-                    <p>Non hai ancora creato nessuna challenge.</p>
-                    <p><a href="/pokemon/lan_challenge-/public/?url=challenges/create">Creane una ora</a></p>
-                </div>
-            <?php else: ?>
-                <div class="dex-list">
-                    <?php foreach ($challenges as $challenge):
-                        $isAccepted = ($challenge['status'] ?? 'pending') === 'accepted';
-                        $progress = $isAccepted ? 100 : 50;
-                        $statusLabel = $isAccepted ? 'Accettata' : 'In attesa';
-                        $opponent = getOpponent($challenge, (int) $user['id']);
-                        $initials = strtoupper(substr($opponent['name'] ?? '?', 0, 1) . substr($opponent['cognome'] ?? '', 0, 1));
-                    ?>
-                        <div class="dex-row">
-                            <div class="dex-row-info">
-                                <h4 class="dex-row-title"><?php echo htmlspecialchars($challenge['title']); ?></h4>
-                                <div class="dex-row-sub"><?php echo htmlspecialchars($statusLabel); ?> · <?php echo htmlspecialchars(explode(' ', $challenge['created_at'])[0]); ?></div>
-                                <div class="dex-progress">
-                                    <div class="dex-progress-fill" style="width: <?php echo (int) $progress; ?>%"></div>
-                                </div>
-                                <div class="dex-row-actions">
-                                    <a href="/pokemon/lan_challenge-/public/?url=challenges/show&id=<?php echo (int) $challenge['id']; ?>" class="dex-action-btn">Visualizza</a>
-                                    <button type="button" class="dex-action-btn dex-action-danger" onclick="showDeleteConfirmation(<?php echo (int) $challenge['id']; ?>, '<?php echo htmlspecialchars($challenge['title']); ?>')">Elimina</button>
-                                </div>
-                            </div>
-                            <div class="dex-row-visual">
-                                <span class="dex-avatar"><?php echo htmlspecialchars($initials); ?></span>
-                            </div>
+                    <?php if (empty($challenges)): ?>
+                        <div class="alert alert-info" style="margin-bottom: 0;">
+                            <p style="margin: 0;">Non hai ancora creato nessuna challenge. <a href="/pokemon/lan_challenge-/public/?url=challenges/create">Creane una ora</a></p>
                         </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
+                    <?php else: ?>
+                        <div class="dex-list">
+                            <?php foreach ($challenges as $challenge):
+                                $isAccepted = ($challenge['status'] ?? 'pending') === 'accepted';
+                                $progress = $isAccepted ? 100 : 50;
+                                $statusLabel = $isAccepted ? 'Accettata' : 'In attesa';
+                                $opponent = getOpponent($challenge, (int) $user['id']);
+                                $initials = strtoupper(substr($opponent['name'] ?? '?', 0, 1) . substr($opponent['cognome'] ?? '', 0, 1));
+                            ?>
+                                <div class="dex-row">
+                                    <div class="dex-row-info" style="flex: 1; min-width: 0;">
+                                        <h4 class="dex-row-title"><?php echo htmlspecialchars($challenge['title']); ?></h4>
+                                        <div class="dex-row-sub"><?php echo htmlspecialchars($statusLabel); ?> · <?php echo htmlspecialchars(explode(' ', $challenge['created_at'])[0]); ?></div>
+                                        <div class="dex-progress">
+                                            <div class="dex-progress-fill" style="width: <?php echo (int) $progress; ?>%"></div>
+                                        </div>
+                                        <div class="dex-row-actions">
+                                            <a href="/pokemon/lan_challenge-/public/?url=challenges/show&id=<?php echo (int) $challenge['id']; ?>" class="dex-action-btn">Visualizza</a>
+                                            <button type="button" class="dex-action-btn dex-action-danger" onclick="showDeleteConfirmation(<?php echo (int) $challenge['id']; ?>, '<?php echo htmlspecialchars($challenge['title'], ENT_QUOTES); ?>')">Elimina</button>
+                                        </div>
+                                    </div>
+                                    <div class="dex-row-visual">
+                                        <span class="dex-avatar"><?php echo htmlspecialchars($initials); ?></span>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </section>
+
+                <!-- Colonna Destra: Storico Battaglie Pokémon -->
+                <section class="studio-panel">
+                    <div class="studio-panel-header">
+                        <h3 class="studio-panel-title">
+                            ⚔️ Storico Battaglie
+                            <span class="studio-count-badge blue"><?php echo count($battles ?? []); ?></span>
+                        </h3>
+                        <a href="/pokemon/lan_challenge-/public/?url=battle/create" class="dex-action-btn dex-action-primary">+ Battaglia</a>
+                    </div>
+
+                    <?php if (empty($battles)): ?>
+                        <div class="alert alert-info" style="margin-bottom: 0;">
+                            <p style="margin: 0;">Nessuna battaglia ancora giocata. <a href="/pokemon/lan_challenge-/public/?url=battle/create">Inizia la tua prima battaglia!</a></p>
+                        </div>
+                    <?php else: ?>
+                        <div class="dex-list">
+                            <?php foreach ($battles as $battle):
+                                $isCompleted = ($battle['status'] ?? '') === 'completed';
+                                $p1Name = $battle['p1_nome'] ?? ('Pokémon #' . (int) $battle['pokemon_challenger_id']);
+                                $p2Name = $battle['p2_nome'] ?? ('Pokémon #' . (int) $battle['pokemon_challenged_id']);
+                                $turnsPlayed = max(1, (int) ($battle['turn'] ?? 1) - ($isCompleted ? 1 : 0));
+                                $battleDate = isset($battle['created_at']) ? explode(' ', $battle['created_at'])[0] : '';
+                            ?>
+                                <div class="dex-row">
+                                    <div class="dex-row-info" style="flex: 1; min-width: 0;">
+                                        <h4 class="dex-row-title">
+                                            <?php if ($isCompleted): ?>
+                                                🏆 <?php echo htmlspecialchars($p1Name); ?> batte <?php echo htmlspecialchars($p2Name); ?>
+                                            <?php else: ?>
+                                                ⚔️ <?php echo htmlspecialchars($p1Name); ?> vs <?php echo htmlspecialchars($p2Name); ?>
+                                            <?php endif; ?>
+                                        </h4>
+                                        <div class="dex-row-sub">
+                                            <?php echo $isCompleted ? 'Conclusa' : 'In corso'; ?> ·
+                                            Turni: <?php echo $turnsPlayed; ?> ·
+                                            <?php echo htmlspecialchars($battleDate); ?>
+                                        </div>
+                                        <div class="dex-row-actions">
+                                            <?php if ($isCompleted): ?>
+                                                <a href="/pokemon/lan_challenge-/public/?url=battle/result&id=<?php echo (int) $battle['id']; ?>" class="dex-action-btn">Risultato</a>
+                                            <?php else: ?>
+                                                <a href="/pokemon/lan_challenge-/public/?url=battle/play&id=<?php echo (int) $battle['id']; ?>" class="dex-action-btn dex-action-primary">Continua</a>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <div class="dex-row-visual">
+                                        <span class="dex-avatar"><?php echo $isCompleted ? '🏆' : '⚔️'; ?></span>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </section>
+            </div>
         </div>
 <?php require __DIR__ . '/layouts/footer.php'; ?>
 

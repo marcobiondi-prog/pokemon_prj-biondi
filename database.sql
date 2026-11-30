@@ -5,6 +5,7 @@ CREATE DATABASE IF NOT EXISTS challenge_app_mvc DEFAULT CHARACTER SET utf8mb4 CO
 
 USE challenge_app_mvc;
 
+DROP TABLE IF EXISTS battles;
 DROP TABLE IF EXISTS challenges;
 DROP TABLE IF EXISTS pokemons;
 DROP TABLE IF EXISTS users;
@@ -85,3 +86,22 @@ INSERT INTO challenges (id, title, description, challenger_id, challenged_id, po
     (1, 'Challenge di Esempio', 'Questa è una challenge di esempio per mostrarti come funziona l''applicazione.', 1, 4, 1, 7, 50, 30, 'accepted', '2026-09-06 00:00:00'),
     (2, 'Un''altra Challenge', 'Ecco un''altra challenge di esempio per mostrarti l''interfaccia.', 4, 2, 4, 3, 75, 45, 'accepted', '2026-09-05 00:00:00')
 ON DUPLICATE KEY UPDATE title = title;
+
+
+-- Battles table
+CREATE TABLE IF NOT EXISTS battles (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    challenger_id INT NOT NULL,
+    challenged_id INT NOT NULL,
+    pokemon_challenger_id INT,
+    pokemon_challenged_id INT,
+    turn INT DEFAULT 1,
+    status ENUM('pending','ongoing','completed') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (challenger_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (challenged_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (pokemon_challenger_id) REFERENCES pokemons(id) ON DELETE SET NULL,
+    FOREIGN KEY (pokemon_challenged_id) REFERENCES pokemons(id) ON DELETE SET NULL,
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
