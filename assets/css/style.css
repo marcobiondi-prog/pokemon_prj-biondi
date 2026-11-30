@@ -1327,24 +1327,144 @@ h3 {
 }
 
 /* ==========================================================================
-   7. RESPONSIVE
+   7. RESPONSIVE DESIGN (Mobile, Tablet, and Surface Pro 9)
    ========================================================================== */
 
-@media (max-width: 1024px) {
-    .arena-workspace {
-        grid-template-columns: 1fr;
+/* --- A. Microsoft Surface Pro 9 & Large Displays (3:2 Aspect Ratio, Landscape 1440x960, 1920x1280) --- */
+@media (min-width: 1200px) and (min-height: 750px) {
+    .pokedex-frame {
+        width: min(1360px, calc(100vw - 40px));
+        height: min(860px, calc(100dvh - 36px));
     }
 
     .pokedex-shell {
-        padding: 60px 22px 22px;
+        padding: 72px 84px 28px;
+    }
+
+    .poke-sprite-stage {
+        height: 148px;
+    }
+
+    .poke-sprite-img {
+        max-height: 130px;
+        max-width: 130px;
+    }
+
+    .arena-move-dock {
+        padding: 14px;
+        gap: 16px;
+    }
+
+    .move-btn {
+        min-height: 64px;
+        padding: 12px 18px;
+    }
+}
+
+/* --- B. Microsoft Surface Pro 9 (Portrait 960x1440) & Tall Tablets (iPad Portrait 768x1024, 834x1194) --- */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 768px) and (max-width: 1024px) and (min-height: 900px) {
+    .pokedex-frame {
+        width: min(940px, calc(100vw - 24px));
+        height: min(1280px, calc(100dvh - 28px));
+    }
+
+    .pokedex-shell {
+        padding: 68px 30px 24px;
+        border-radius: 36px;
     }
 
     .pokedex-grip {
         display: none;
     }
+
+    .arena-workspace {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .history-sidebar {
+        margin-top: 6px;
+    }
+
+    .poke-sprite-stage {
+        height: 140px;
+    }
+
+    .poke-sprite-img {
+        max-height: 124px;
+        max-width: 124px;
+    }
 }
 
+/* --- C. Standard Tablets (Landscape & Portrait up to 1024px) --- */
+@media (max-width: 1024px) {
+    body {
+        padding: 10px;
+    }
+
+    .pokedex-frame {
+        width: 100%;
+        height: calc(100dvh - 20px);
+    }
+
+    .pokedex-shell {
+        padding: 60px 24px 20px;
+        border-radius: 32px;
+    }
+
+    .pokedex-grip {
+        display: none;
+    }
+
+    .arena-workspace {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .arena-move-dock {
+        gap: 10px;
+    }
+}
+
+/* --- D. Small Tablets & Phablets (max-width: 780px) --- */
 @media (max-width: 780px) {
+    body {
+        padding: 8px;
+    }
+
+    .pokedex-shell {
+        padding: 54px 16px 16px;
+        border-radius: 26px;
+    }
+
+    .pokedex-hardware-top {
+        top: 12px;
+        left: 14px;
+        gap: 14px;
+    }
+
+    .pokedex-lens {
+        width: 52px;
+        height: 52px;
+        border-width: 4px;
+    }
+
+    .pokedex-leds {
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    .pokedex-led {
+        width: 15px;
+        height: 15px;
+    }
+
+    .pokedex-shell-title {
+        top: 24px;
+        font-size: 11px;
+    }
+
     .studio-dash-grid,
     .arena-matchup,
     .arena-move-dock {
@@ -1352,14 +1472,275 @@ h3 {
     }
 
     .arena-vs-badge {
-        margin: -6px auto;
+        margin: -8px auto;
+        width: 38px;
+        height: 38px;
+        font-size: 13px;
     }
 
     .studio-topbar {
-        padding: 12px 14px;
+        padding: 10px 14px;
+        gap: 10px;
     }
 
     .studio-main {
-        padding: 16px;
+        padding: 14px;
+    }
+
+    .move-btn {
+        min-height: 54px;
     }
 }
+
+/* --- E. Mobile Phones (max-width: 540px and below) --- */
+@media (max-width: 540px) {
+    body {
+        padding: 4px;
+    }
+
+    .pokedex-frame {
+        width: 100%;
+        height: calc(100dvh - 8px);
+    }
+
+    .pokedex-shell {
+        padding: 46px 8px 10px;
+        border-radius: 20px;
+        border-width: 1.5px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .pokedex-shell::before {
+        height: 12px;
+        left: 45%;
+        right: 6%;
+        border-radius: 0 0 10px 10px;
+    }
+
+    .pokedex-hardware-top {
+        top: 8px;
+        left: 10px;
+        gap: 10px;
+    }
+
+    .pokedex-lens {
+        width: 38px;
+        height: 38px;
+        border-width: 3px;
+    }
+
+    .pokedex-lens::after {
+        width: 12px;
+        height: 8px;
+        top: 4px;
+        left: 6px;
+    }
+
+    .pokedex-leds {
+        gap: 6px;
+        margin-top: 2px;
+    }
+
+    .pokedex-led {
+        width: 12px;
+        height: 12px;
+        border-width: 1.5px;
+    }
+
+    .pokedex-shell-title {
+        display: none;
+    }
+
+    .pokedex-bezel {
+        padding: 6px;
+        border-radius: 16px;
+        border-width: 1.5px;
+    }
+
+    .pokedex-screen {
+        border-radius: 12px;
+    }
+
+    .studio-topbar {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .studio-brand {
+        font-size: 15px;
+        gap: 6px;
+    }
+
+    .studio-pokeball {
+        width: 22px;
+        height: 22px;
+    }
+
+    .studio-nav-pills {
+        gap: 2px;
+        padding: 2px;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .studio-nav-link {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    .user-menu-toggle {
+        padding: 3px 8px 3px 4px;
+        font-size: 12px;
+        gap: 5px;
+    }
+
+    .user-avatar {
+        width: 24px;
+        height: 24px;
+        font-size: 11px;
+    }
+
+    .studio-main {
+        padding: 10px 8px;
+    }
+
+    .poke-card {
+        padding: 12px 10px;
+        border-radius: 16px;
+    }
+
+    .poke-card-name {
+        font-size: 17px;
+    }
+
+    .poke-turn-pill {
+        font-size: 10px;
+        padding: 2px 8px;
+    }
+
+    .poke-sprite-stage {
+        height: 92px;
+        margin-bottom: 8px;
+    }
+
+    .poke-sprite-img {
+        max-height: 80px;
+        max-width: 80px;
+    }
+
+    .studio-bar-track {
+        height: 19px;
+        margin-bottom: 6px;
+    }
+
+    .studio-bar-label {
+        font-size: 10px;
+        padding: 0 8px;
+    }
+
+    .poke-stats-grid {
+        gap: 4px;
+        margin-top: 8px;
+    }
+
+    .poke-stat-chip {
+        padding: 4px 2px;
+        border-radius: 8px;
+    }
+
+    .poke-stat-label {
+        font-size: 8px;
+    }
+
+    .poke-stat-val {
+        font-size: 12px;
+    }
+
+    .arena-move-dock {
+        padding: 8px;
+        gap: 8px;
+        border-radius: 14px;
+    }
+
+    .move-btn {
+        padding: 8px 10px;
+        min-height: 48px;
+    }
+
+    .move-btn-gif {
+        width: 32px;
+        height: 32px;
+    }
+
+    .move-btn-title {
+        font-size: 12px;
+    }
+
+    .move-btn-sub {
+        font-size: 10px;
+    }
+
+    .last-attack-banner {
+        padding: 8px 10px;
+        font-size: 12px;
+        gap: 8px;
+        border-radius: 12px;
+    }
+
+    .last-attack-banner img {
+        width: 34px;
+        height: 34px;
+    }
+
+    .crit-pill {
+        font-size: 10px;
+        padding: 2px 6px;
+    }
+
+    .screen-bottom-nav {
+        padding: 6px 10px;
+        gap: 8px;
+    }
+
+    .screen-nav-pill {
+        padding: 5px 14px;
+        font-size: 11.5px;
+    }
+
+    .dex-row {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .dex-row-visual {
+        order: -1;
+        align-self: flex-start;
+    }
+
+    .dex-row-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* --- F. Touchscreen Optimizations (Surface Pro 9, iPads, Android Tablets & Phones) --- */
+@media (hover: none) and (pointer: coarse), (pointer: coarse) {
+    .studio-nav-link,
+    .screen-nav-pill,
+    .dex-action-btn,
+    .btn,
+    .user-menu-toggle,
+    .move-btn {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .studio-main {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+    }
+}
+
