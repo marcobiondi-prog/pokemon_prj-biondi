@@ -268,39 +268,16 @@ class BattleController
      */
     private function getMoveForPokemon(array $pokemon, string $moveType): array
     {
-        $baseGifPath = '/pokemon/lan_challenge-/assets/img/attacks/';
         $tipo = (string) ($pokemon['tipo_primario'] ?? '');
 
-        if ($moveType === 'physical') {
-            $physicalNames = [
-                'Fuoco'   => 'Graffio',
-                'Acqua'   => 'Azione',
-                'Erba'    => 'Frustata',
-                'Insetto' => 'Azione',
-            ];
-
-            return [
-                'name'     => $physicalNames[$tipo] ?? 'Colpo Fisico',
-                'category' => 'Fisico',
-                'gif'      => $baseGifPath . 'physical_slash.gif',
-                'stat'     => (int) ($pokemon['attacco'] ?? 50),
-            ];
-        }
-
-        $specialMap = [
-            'Fuoco'   => ['name' => 'Lanciafiamme', 'gif' => 'fire_blast.gif'],
-            'Acqua'   => ['name' => 'Idropompa',    'gif' => 'water_pulse.gif'],
-            'Erba'    => ['name' => 'Foglielama',   'gif' => 'grass_storm.gif'],
-            'Insetto' => ['name' => 'Ronzio',       'gif' => 'bug_beam.gif'],
-        ];
-
-        $chosen = $specialMap[$tipo] ?? ['name' => 'Raggio Energia', 'gif' => 'special_beam.gif'];
+        require_once __DIR__ . '/../app/PokeApiService.php';
+        $chosen = \App\PokeApiService::getMoveForType($tipo, $moveType);
 
         return [
             'name'     => $chosen['name'],
-            'category' => 'Speciale',
-            'gif'      => $baseGifPath . $chosen['gif'],
-            'stat'     => (int) ($pokemon['sp_attacco'] ?? 50),
+            'category' => $moveType === 'special' ? 'Speciale' : 'Fisico',
+            'gif'      => $chosen['gif'],
+            'stat'     => (int) ($moveType === 'special' ? ($pokemon['sp_attacco'] ?? 50) : ($pokemon['attacco'] ?? 50)),
         ];
     }
 
@@ -346,10 +323,23 @@ class BattleController
     private function getTypeMultiplier(string $atkType, string $defType): float
     {
         $chart = [
-            'Fuoco'   => ['Erba' => 1.5, 'Insetto' => 1.5, 'Acqua' => 0.75, 'Fuoco' => 0.75],
-            'Acqua'   => ['Fuoco' => 1.5, 'Erba' => 0.75, 'Acqua' => 0.75],
-            'Erba'    => ['Acqua' => 1.5, 'Fuoco' => 0.75, 'Insetto' => 0.75, 'Erba' => 0.75],
-            'Insetto' => ['Erba' => 1.5, 'Fuoco' => 0.75],
+            'Fuoco'    => ['Erba' => 1.5, 'Insetto' => 1.5, 'Ghiaccio' => 1.5, 'Acciaio' => 1.5, 'Acqua' => 0.75, 'Fuoco' => 0.75, 'Roccia' => 0.75, 'Drago' => 0.75],
+            'Acqua'    => ['Fuoco' => 1.5, 'Terra' => 1.5, 'Roccia' => 1.5, 'Erba' => 0.75, 'Acqua' => 0.75, 'Drago' => 0.75],
+            'Erba'     => ['Acqua' => 1.5, 'Terra' => 1.5, 'Roccia' => 1.5, 'Fuoco' => 0.75, 'Insetto' => 0.75, 'Erba' => 0.75, 'Volante' => 0.75, 'Veleno' => 0.75, 'Drago' => 0.75],
+            'Elettro'  => ['Acqua' => 1.5, 'Volante' => 1.5, 'Erba' => 0.75, 'Elettro' => 0.75, 'Drago' => 0.75, 'Terra' => 0.5],
+            'Ghiaccio' => ['Erba' => 1.5, 'Terra' => 1.5, 'Volante' => 1.5, 'Drago' => 1.5, 'Fuoco' => 0.75, 'Acqua' => 0.75, 'Acciaio' => 0.75],
+            'Lotta'    => ['Normale' => 1.5, 'Ghiaccio' => 1.5, 'Roccia' => 1.5, 'Buio' => 1.5, 'Acciaio' => 1.5, 'Psico' => 0.75, 'Folletto' => 0.75, 'Volante' => 0.75],
+            'Veleno'   => ['Erba' => 1.5, 'Folletto' => 1.5, 'Veleno' => 0.75, 'Terra' => 0.75, 'Roccia' => 0.75, 'Spettro' => 0.75],
+            'Terra'    => ['Fuoco' => 1.5, 'Elettro' => 1.5, 'Veleno' => 1.5, 'Roccia' => 1.5, 'Acciaio' => 1.5, 'Erba' => 0.75, 'Insetto' => 0.75],
+            'Volante'  => ['Erba' => 1.5, 'Lotta' => 1.5, 'Insetto' => 1.5, 'Elettro' => 0.75, 'Roccia' => 0.75, 'Acciaio' => 0.75],
+            'Psico'    => ['Lotta' => 1.5, 'Veleno' => 1.5, 'Psico' => 0.75, 'Acciaio' => 0.75, 'Buio' => 0.5],
+            'Insetto'  => ['Erba' => 1.5, 'Psico' => 1.5, 'Buio' => 1.5, 'Fuoco' => 0.75, 'Lotta' => 0.75, 'Volante' => 0.75, 'Folletto' => 0.75],
+            'Roccia'   => ['Fuoco' => 1.5, 'Ghiaccio' => 1.5, 'Volante' => 1.5, 'Insetto' => 1.5, 'Lotta' => 0.75, 'Terra' => 0.75, 'Acciaio' => 0.75],
+            'Spettro'  => ['Psico' => 1.5, 'Spettro' => 1.5, 'Buio' => 0.75],
+            'Drago'    => ['Drago' => 1.5, 'Acciaio' => 0.75, 'Folletto' => 0.5],
+            'Buio'     => ['Psico' => 1.5, 'Spettro' => 1.5, 'Lotta' => 0.75, 'Buio' => 0.75, 'Folletto' => 0.75],
+            'Acciaio'  => ['Ghiaccio' => 1.5, 'Roccia' => 1.5, 'Folletto' => 1.5, 'Fuoco' => 0.75, 'Acqua' => 0.75, 'Elettro' => 0.75, 'Acciaio' => 0.75],
+            'Folletto' => ['Lotta' => 1.5, 'Drago' => 1.5, 'Buio' => 1.5, 'Fuoco' => 0.75, 'Veleno' => 0.75, 'Acciaio' => 0.75],
         ];
 
         return $chart[$atkType][$defType] ?? 1.0;

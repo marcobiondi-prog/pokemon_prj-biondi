@@ -185,7 +185,7 @@ class BattleModel
     }
 
     /**
-     * Retrieve a single Pokémon by ID from the database (with fallback to static helper).
+     * Retrieve a single Pokémon by ID from the database (auto-fetching from worldwide PokéAPI if not yet cached).
      */
     public function getPokemonById(int $pokemonId): ?array
     {
@@ -197,6 +197,41 @@ class BattleModel
             if ($pokemon) {
                 return $pokemon;
             }
+        } catch (PDOException $e) {
+            error_log('BattleModel::getPokemonById error: ' . $e->getMessage());
+        }
+
+        // Fetch from worldwide PokéAPI database and cache into local pokemons table
+        require_once __DIR__ . '/../PokeApiService.php';
+        $apiPokemon = \App\PokeApiService::getPokemonByIdOrName($pokemonId);
+        if ($apiPokemon) {
+            try {
+                $ins = $this->pdo->prepare("
+                    INSERT IGNORE INTO pokemons (id, nome, tipo_primario, tipo_secondario, hp, attacco, difesa, sp_attacco, sp_difesa, velocita, descrizionr)
+                    VALUES (:id, :nome, :t1, :t2, :hp, :atk, :def, :spa, :spd, :vel, :desc)
+                ");
+                $ins->execute([
+                    ':id'   => (int) $apiPokemon['id'],
+                    ':nome' => $apiPokemon['nome'],
+                    ':t1'   => $apiPokemon['tipo_primario'],
+                    ':t2'   => $apiPokemon['tipo_secondario'],
+                    ':hp'   => (int) $apiPokemon['hp'],
+                    ':atk'  => (int) $apiPokemon['attacco'],
+                    ':def'  => (int) $apiPokemon['difesa'],
+                    ':spa'  => (int) $apiPokemon['sp_attacco'],
+                    ':spd'  => (int) $apiPokemon['sp_difesa'],
+                    ':vel'  => (int) $apiPokemon['velocita'],
+                    ':desc' => $apiPokemon['descrizionr'] ?? '',
+                ]);
+            } catch (PDOException $e) {
+                error_log('BattleModel::getPokemonById insert error: ' . $e->getMessage());
+            }
+            return $apiPokemon;
+        }
+
+        return null;
+    }
+
     /**
      * Delete a battle by ID.
      */
@@ -211,3 +246,4 @@ class BattleModel
         }
     }
 }
+

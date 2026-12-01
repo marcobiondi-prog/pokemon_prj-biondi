@@ -1,38 +1,17 @@
 <?php $title = 'Nuova Battaglia Pokémon - Challenge App'; $hideNavUserMenu = true; require __DIR__ . '/layouts/header.php'; ?>
-<?php
-    $pokemonsJson = json_encode(array_map(function ($p) {
-        $id = (int) $p['id'];
-        return [
-            'id'              => $id,
-            'nome'            => $p['nome'],
-            'tipo_primario'   => $p['tipo_primario'],
-            'tipo_secondario' => $p['tipo_secondario'] ?? '',
-            'hp'              => (int) $p['hp'],
-            'attacco'         => (int) $p['attacco'],
-            'difesa'          => (int) $p['difesa'],
-            'sp_attacco'      => (int) $p['sp_attacco'],
-            'sp_difesa'       => (int) $p['sp_difesa'],
-            'velocita'        => (int) $p['velocita'],
-            'image'           => "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$id}.png",
-        ];
-    }, $pokemons), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-?>
         <div class="challenge-form">
-            <div class="dex-topbar">
-                <div class="dex-tab dex-tab-user">
-                    <?php include __DIR__ . '/layouts/account-tab.php'; ?>
-                </div>
-            </div>
-
             <h2>⚔️ Nuova Battaglia Pokémon</h2>
+            <p style="font-size: 13px; color: #64748b; margin-top: -6px; margin-bottom: 16px;">
+                Database Mondiale Pokédex (1.025 Pokémon · Gen 1–9 con GIF animate e statistiche reali)
+            </p>
 
             <?php if (!empty($_SESSION['error'])): ?>
-                <div class="alert alert-danger" style="margin-bottom: 1.5cqw;">
+                <div class="alert alert-danger" style="margin-bottom: 14px;">
                     <?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="?url=battle/store" class="form" id="battleCreateForm">
+            <form method="POST" action="<?php echo $linkPrefix ?? '?url='; ?>battle/store" class="form" id="battleCreateForm">
                 <input type="hidden" name="challenger_id" value="<?php echo (int) $user['id']; ?>">
 
                 <div class="form-group">
@@ -48,97 +27,152 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="pokemon_search_battle">🔴 Scegli il tuo Pokémon</label>
-                    <input type="text" id="pokemon_search_battle" placeholder="Scrivi il nome di un pokémon (es. Charizard, Squirtle...)" class="form-control" autocomplete="off" style="margin-bottom: 8px;">
-                    <div id="pokemon_list_battle" style="display: none; max-height: 220px; overflow-y: auto; border: 1px solid #ddd; border-radius: 6px; padding: 6px; background: #fff;"></div>
+                    <label for="pokemon_search_battle">🔴 Scegli il tuo Pokémon (Pokédex Mondiale)</label>
+                    <input type="text" id="pokemon_search_battle" placeholder="Es. Charizard, Rayquaza, Greninja, Mewtwo, Pikachu..." class="form-control" autocomplete="off" style="margin-bottom: 8px;">
+                    <div id="pokemon_list_battle" class="poke-search-dropdown" style="display: none;"></div>
                     <input type="hidden" id="pokemon_challenger_id" name="pokemon_challenger_id" required>
-                    <div id="preview_challenger" style="margin-top: 8px; padding: 10px; background: #ffebee; border: 2px solid #ff6b6b; border-radius: 8px; display: none; font-size: 13px;"></div>
+                    <div id="preview_challenger" class="poke-preview-card poke-preview-p1" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="pokemon_search_opponent">🔵 Pokémon Avversario <span style="font-weight: 400; color: #64748b;">(opzionale — lascia vuoto per casuale)</span></label>
+                    <input type="text" id="pokemon_search_opponent" placeholder="Es. Blastoise, Lucario, Garchomp, Gengar..." class="form-control" autocomplete="off" style="margin-bottom: 8px;">
+                    <div id="pokemon_list_opponent" class="poke-search-dropdown" style="display: none;"></div>
+                    <input type="hidden" id="pokemon_challenged_id" name="pokemon_challenged_id">
+                    <div id="preview_opponent" class="poke-preview-card poke-preview-p2" style="display: none;"></div>
                 </div>
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">⚔️ Inizia Battaglia</button>
-                    <a href="/pokemon/lan_challenge-/public/" class="btn btn-secondary">Annulla</a>
+                    <a href="<?php echo $homeUrl ?? './?url=dashboard'; ?>" class="btn btn-secondary">Annulla</a>
                 </div>
             </form>
         </div>
 
         <script>
-        const dbPokemons = <?php echo $pokemonsJson; ?>;
+        const apiPrefix = '<?php echo $linkPrefix ?? "?url="; ?>';
+        let worldPokemons = [];
+        const detailCache = {};
 
-        function displayBattlePokemonList() {
-            const input = document.getElementById('pokemon_search_battle');
-            const container = document.getElementById('pokemon_list_battle');
-            const query = input.value.trim().toLowerCase();
-
-            // Mostra le immagini SOLO quando l'utente scrive nel campo
-            if (!query) {
-                container.innerHTML = '';
-                container.style.display = 'none';
-                return;
+        async function loadWorldPokedex() {
+            try {
+                const res = await fetch(apiPrefix + 'api/pokemon/list&limit=1025');
+                const data = await res.json();
+                worldPokemons = data.pokemons || [];
+            } catch (e) {
+                console.error('Errore caricamento Pokédex Mondiale:', e);
             }
+        }
 
-            const filtered = dbPokemons.filter(p => p.nome.toLowerCase().includes(query));
+        function setupPokemonPicker(inputId, listId, hiddenId, previewId) {
+            const input = document.getElementById(inputId);
+            const listEl = document.getElementById(listId);
+            const hiddenEl = document.getElementById(hiddenId);
+            const previewEl = document.getElementById(previewId);
 
-            if (filtered.length === 0) {
-                container.innerHTML = '<div style="padding: 8px; color: #666; font-size: 13px;">Nessun pokémon trovato nel database</div>';
-                container.style.display = 'block';
-                return;
-            }
+            function renderMatches() {
+                const q = input.value.trim().toLowerCase();
+                if (!q) {
+                    listEl.innerHTML = '';
+                    listEl.style.display = 'none';
+                    return;
+                }
 
-            container.innerHTML = filtered.map(p => `
-                <div style="padding: 8px; cursor: pointer; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px;" onclick="selectBattlePokemon(${p.id})">
-                    <img src="${p.image}" alt="${p.nome}" style="width: 44px; height: 44px; object-fit: contain;">
-                    <div>
-                        <strong>${p.nome}</strong>
-                        <div style="font-size: 11px; color: #555;">
-                            ${p.tipo_primario}${p.tipo_secondario ? ' / ' + p.tipo_secondario : ''} · HP ${p.hp} · ATK ${p.attacco} · SP.ATK ${p.sp_attacco}
+                const filtered = worldPokemons
+                    .filter(p => p.name.toLowerCase().includes(q) || String(p.id) === q)
+                    .slice(0, 20);
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '<div style="padding: 10px; color: #64748b; font-size: 13px;">Nessun Pokémon trovato nel database mondiale</div>';
+                    listEl.style.display = 'block';
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map(p => `
+                    <div class="poke-search-row" data-id="${p.id}" data-name="${p.name.replace(/"/g, '&quot;')}">
+                        <img src="${p.gif}" onerror="this.onerror=null;this.src='${p.fallback}';" alt="${p.name}" class="poke-search-gif">
+                        <div>
+                            <strong>#${p.id} ${p.name}</strong>
                         </div>
                     </div>
-                </div>
-            `).join('');
-            container.style.display = 'block';
-        }
+                `).join('');
+                listEl.style.display = 'block';
 
-        function selectBattlePokemon(id) {
-            const p = dbPokemons.find(item => item.id === id);
-            if (!p) return;
-
-            document.getElementById('pokemon_challenger_id').value = p.id;
-            document.getElementById('pokemon_search_battle').value = p.nome;
-            document.getElementById('pokemon_list_battle').style.display = 'none';
-
-            const preview = document.getElementById('preview_challenger');
-            const tipo = p.tipo_primario + (p.tipo_secondario ? ' / ' + p.tipo_secondario : '');
-            preview.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <img src="${p.image}" alt="${p.nome}" style="width: 64px; height: 64px; object-fit: contain;">
-                    <div>
-                        <strong>✓ ${p.nome}</strong> — <em>${tipo}</em><br>
-                        HP: <strong>${p.hp}</strong> |
-                        ATK: <strong>${p.attacco}</strong> |
-                        DEF: <strong>${p.difesa}</strong> |
-                        SP.ATK: <strong>${p.sp_attacco}</strong> |
-                        SPD: <strong>${p.velocita}</strong>
-                    </div>
-                </div>
-            `;
-            preview.style.display = 'block';
-        }
-
-        document.getElementById('pokemon_search_battle').addEventListener('input', function () {
-            if (!this.value.trim()) {
-                document.getElementById('pokemon_challenger_id').value = '';
-                document.getElementById('preview_challenger').style.display = 'none';
+                listEl.querySelectorAll('.poke-search-row').forEach(row => {
+                    row.addEventListener('click', () => selectPokemon(Number(row.dataset.id), row.dataset.name));
+                });
             }
-            displayBattlePokemonList();
-        });
+
+            async function selectPokemon(id, name) {
+                hiddenEl.value = id;
+                input.value = name;
+                listEl.style.display = 'none';
+
+                const gif = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`;
+                const fallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+                previewEl.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img src="${gif}" onerror="this.onerror=null;this.src='${fallback}';" alt="${name}" style="width: 68px; height: 68px; object-fit: contain;">
+                        <div>
+                            <strong>✓ #${id} ${name}</strong>
+                            <div style="font-size: 12px; color: #64748b;">Caricamento statistiche dal Pokédex Mondiale...</div>
+                        </div>
+                    </div>
+                `;
+                previewEl.style.display = 'block';
+
+                try {
+                    let detail = detailCache[id];
+                    if (!detail) {
+                        const res = await fetch(apiPrefix + 'api/pokemon/detail&id=' + id);
+                        detail = await res.json();
+                        detailCache[id] = detail;
+                    }
+                    if (detail && detail.id) {
+                        const tipo = detail.tipo_primario + (detail.tipo_secondario ? ' / ' + detail.tipo_secondario : '');
+                        previewEl.innerHTML = `
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <img src="${detail.gif || gif}" onerror="this.onerror=null;this.src='${detail.artwork || fallback}';" alt="${detail.nome}" style="width: 72px; height: 72px; object-fit: contain;">
+                                <div>
+                                    <strong>✓ #${detail.id} ${detail.nome}</strong> — <em>${tipo}</em><br>
+                                    <span style="font-size: 12px;">
+                                        HP: <strong>${detail.hp}</strong> ·
+                                        ATK: <strong>${detail.attacco}</strong> ·
+                                        DEF: <strong>${detail.difesa}</strong> ·
+                                        SP.ATK: <strong>${detail.sp_attacco}</strong> ·
+                                        SPD: <strong>${detail.velocita}</strong>
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } catch (err) {
+                    console.warn('Dettaglio Pokémon non caricato:', err);
+                }
+            }
+
+            input.addEventListener('input', function () {
+                if (!this.value.trim()) {
+                    hiddenEl.value = '';
+                    previewEl.style.display = 'none';
+                }
+                renderMatches();
+            });
+        }
+
+        setupPokemonPicker('pokemon_search_battle', 'pokemon_list_battle', 'pokemon_challenger_id', 'preview_challenger');
+        setupPokemonPicker('pokemon_search_opponent', 'pokemon_list_opponent', 'pokemon_challenged_id', 'preview_opponent');
 
         document.getElementById('battleCreateForm').addEventListener('submit', function (e) {
             if (!document.getElementById('pokemon_challenger_id').value) {
                 e.preventDefault();
-                alert('Scrivi e seleziona il tuo Pokémon prima di iniziare la battaglia!');
+                alert('Scrivi e seleziona il tuo Pokémon dal Pokédex Mondiale prima di iniziare la battaglia!');
             }
         });
+
+        window.addEventListener('load', loadWorldPokedex);
         </script>
 
 <?php require __DIR__ . '/layouts/footer.php'; ?>
+

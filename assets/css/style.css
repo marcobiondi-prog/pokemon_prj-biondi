@@ -2161,3 +2161,123 @@ h3 {
     }
 }
 
+/* ==========================================================================
+   Pulizia link (niente scritte blu sottolineate superflue) + GIF animate + 18 Tipi
+   ========================================================================== */
+.pokedex-screen a,
+.studio-main a {
+    text-decoration: none;
+}
+
+.studio-main .alert a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* GIF Animate nelle righe dello Storico Battaglie (Dashboard) */
+.battle-row-gifs {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 6px 10px;
+}
+
+.battle-row-gif {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.battle-row-vs {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #ef4444;
+    letter-spacing: 0.04em;
+    background: #fee2e2;
+    padding: 2px 6px;
+    border-radius: 999px;
+}
+
+/* Ricerca Pokédex Mondiale (battle_create & create_challenge) */
+.poke-search-dropdown {
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 4px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+.poke-search-row {
+    padding: 8px 10px;
+    cursor: pointer;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.14s ease;
+}
+
+.poke-search-row:hover {
+    background: #f1f5f9;
+}
+
+.poke-search-gif {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.poke-preview-card {
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.poke-preview-p1 {
+    background: #fff1f2;
+    border: 1.5px solid #fda4af;
+}
+
+.poke-preview-p2 {
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+}
+
+/* Colori e gradienti per tutti i 18 tipi del database mondiale Pokémon */
+.poke-card.type-elettro  { background: linear-gradient(160deg, #fef9c3 0%, #fef08a 55%, #ffffff 100%); }
+.poke-card.type-drago    { background: linear-gradient(160deg, #e0e7ff 0%, #c7d2fe 55%, #ffffff 100%); }
+.poke-card.type-spettro  { background: linear-gradient(160deg, #ede9fe 0%, #ddd6fe 55%, #ffffff 100%); }
+.poke-card.type-psico    { background: linear-gradient(160deg, #fce7f3 0%, #fbcfe8 55%, #ffffff 100%); }
+.poke-card.type-buio     { background: linear-gradient(160deg, #e2e8f0 0%, #cbd5e1 55%, #ffffff 100%); }
+.poke-card.type-acciaio  { background: linear-gradient(160deg, #f1f5f9 0%, #cbd5e1 55%, #ffffff 100%); }
+.poke-card.type-folletto { background: linear-gradient(160deg, #fdf2f8 0%, #fbcfe8 55%, #ffffff 100%); }
+.poke-card.type-lotta    { background: linear-gradient(160deg, #fee2e2 0%, #fecaca 55%, #ffffff 100%); }
+.poke-card.type-terra    { background: linear-gradient(160deg, #fef3c7 0%, #fde68a 55%, #ffffff 100%); }
+.poke-card.type-roccia   { background: linear-gradient(160deg, #f5f5f4 0%, #d6d3d1 55%, #ffffff 100%); }
+.poke-card.type-ghiaccio { background: linear-gradient(160deg, #e0f2fe 0%, #bae6fd 55%, #ffffff 100%); }
+.poke-card.type-volante  { background: linear-gradient(160deg, #e0f2fe 0%, #c7d2fe 55%, #ffffff 100%); }
+.poke-card.type-veleno   { background: linear-gradient(160deg, #f3e8ff 0%, #e9d5ff 55%, #ffffff 100%); }
+.poke-card.type-normale  { background: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 55%, #ffffff 100%); }
+
+.poke-type-pill.t-elettro  { background: #eab308; color: #1e293b; }
+.poke-type-pill.t-drago    { background: #4f46e5; color: #ffffff; }
+.poke-type-pill.t-spettro  { background: #6d28d9; color: #ffffff; }
+.poke-type-pill.t-psico    { background: #ec4899; color: #ffffff; }
+.poke-type-pill.t-buio     { background: #334155; color: #ffffff; }
+.poke-type-pill.t-acciaio  { background: #64748b; color: #ffffff; }
+.poke-type-pill.t-folletto { background: #f472b6; color: #ffffff; }
+.poke-type-pill.t-lotta    { background: #b91c1c; color: #ffffff; }
+.poke-type-pill.t-terra    { background: #b45309; color: #ffffff; }
+.poke-type-pill.t-roccia   { background: #78716c; color: #ffffff; }
+.poke-type-pill.t-ghiaccio { background: #06b6d4; color: #ffffff; }
+.poke-type-pill.t-normale  { background: #94a3b8; color: #ffffff; }
+
+

@@ -49,7 +49,7 @@
 
                     <?php if (empty($challenges)): ?>
                         <div class="alert alert-info" style="margin-bottom: 0;">
-                            <p style="margin: 0;">Non hai ancora creato nessuna challenge. <a href="<?php echo $linkPrefix ?? '?url='; ?>challenges/create">Creane una ora</a></p>
+                            <p style="margin: 0;">Non hai ancora creato nessuna challenge. Usa il tasto <strong>+ Nuova</strong> per iniziare.</p>
                         </div>
                     <?php else: ?>
                         <div class="dex-list">
@@ -93,16 +93,22 @@
 
                     <?php if (empty($battles)): ?>
                         <div class="alert alert-info" style="margin-bottom: 0;">
-                            <p style="margin: 0;">Nessuna battaglia ancora giocata. <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/create">Inizia la tua prima battaglia!</a></p>
+                            <p style="margin: 0;">Nessuna battaglia ancora giocata. Premi <strong>+ Battaglia</strong> per scendere in arena.</p>
                         </div>
                     <?php else: ?>
                         <div class="dex-list">
                             <?php foreach ($battles as $battle):
                                 $isCompleted = ($battle['status'] ?? '') === 'completed';
-                                $p1Name = $battle['p1_nome'] ?? ('Pokémon #' . (int) $battle['pokemon_challenger_id']);
-                                $p2Name = $battle['p2_nome'] ?? ('Pokémon #' . (int) $battle['pokemon_challenged_id']);
+                                $p1Id = (int) ($battle['pokemon_challenger_id'] ?? 6);
+                                $p2Id = (int) ($battle['pokemon_challenged_id'] ?? 9);
+                                $p1Name = $battle['p1_nome'] ?? ('Pokémon #' . $p1Id);
+                                $p2Name = $battle['p2_nome'] ?? ('Pokémon #' . $p2Id);
                                 $turnsPlayed = max(1, (int) ($battle['turn'] ?? 1) - ($isCompleted ? 1 : 0));
                                 $battleDate = isset($battle['created_at']) ? explode(' ', $battle['created_at'])[0] : '';
+                                $p1Gif = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$p1Id}.gif";
+                                $p2Gif = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$p2Id}.gif";
+                                $p1Art = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p1Id}.png";
+                                $p2Art = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p2Id}.png";
                             ?>
                                 <div class="dex-row">
                                     <div class="dex-row-info" style="flex: 1; min-width: 0;">
@@ -128,7 +134,11 @@
                                         </div>
                                     </div>
                                     <div class="dex-row-visual">
-                                        <span class="dex-avatar"><?php echo $isCompleted ? '🏆' : '⚔️'; ?></span>
+                                        <div class="battle-row-gifs">
+                                            <img src="<?php echo htmlspecialchars($p1Gif); ?>" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p1Art); ?>';" alt="<?php echo htmlspecialchars($p1Name); ?>" class="battle-row-gif">
+                                            <span class="battle-row-vs">VS</span>
+                                            <img src="<?php echo htmlspecialchars($p2Gif); ?>" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p2Art); ?>';" alt="<?php echo htmlspecialchars($p2Name); ?>" class="battle-row-gif">
+                                        </div>
                                     </div>
                                 </div>
                             <?php endforeach; ?>

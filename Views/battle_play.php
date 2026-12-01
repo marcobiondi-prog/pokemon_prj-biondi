@@ -20,22 +20,26 @@
 
     $p1Id = (int) $p1['id'];
     $p2Id = (int) $p2['id'];
-    $p1Sprite = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/{$p1Id}.gif";
-    $p2Sprite = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/{$p2Id}.gif";
+    $p1Sprite = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$p1Id}.gif";
+    $p2Sprite = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$p2Id}.gif";
+    $p1Gen5 = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/{$p1Id}.gif";
+    $p2Gen5 = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/{$p2Id}.gif";
     $p1Fallback = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p1Id}.png";
     $p2Fallback = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p2Id}.png";
 
     $lastTarget = $lastAttack['target'] ?? '';
     $lastIsCrit = !empty($lastAttack['is_crit']);
 
-    $typeClass = function (string $tipo): string {
+    $allTypes = ['fuoco', 'acqua', 'erba', 'insetto', 'elettro', 'drago', 'spettro', 'psico', 'buio', 'acciaio', 'folletto', 'lotta', 'terra', 'roccia', 'ghiaccio', 'volante', 'veleno', 'normale'];
+
+    $typeClass = function (string $tipo) use ($allTypes): string {
         $t = strtolower(trim($tipo));
-        return in_array($t, ['fuoco', 'acqua', 'erba', 'insetto'], true) ? 'type-' . $t : 'type-default';
+        return in_array($t, $allTypes, true) ? 'type-' . $t : 'type-default';
     };
 
-    $pillClass = function (string $tipo): string {
+    $pillClass = function (string $tipo) use ($allTypes): string {
         $t = strtolower(trim($tipo));
-        return in_array($t, ['fuoco', 'acqua', 'erba', 'insetto', 'veleno', 'volante'], true) ? 't-' . $t : '';
+        return in_array($t, $allTypes, true) ? 't-' . $t : '';
     };
 
     $hpClass = function (int $pct): string {
@@ -255,8 +259,12 @@
                             </div>
                             <div class="history-item-bottom">
                                 <div class="history-thumbs">
-                                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP1Id; ?>.png" alt="<?php echo htmlspecialchars($rbP1Name); ?>">
-                                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP2Id; ?>.png" alt="<?php echo htmlspecialchars($rbP2Name); ?>">
+                                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/<?php echo $rbP1Id; ?>.gif"
+                                         onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP1Id; ?>.png';"
+                                         alt="<?php echo htmlspecialchars($rbP1Name); ?>">
+                                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/<?php echo $rbP2Id; ?>.gif"
+                                         onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP2Id; ?>.png';"
+                                         alt="<?php echo htmlspecialchars($rbP2Name); ?>">
                                 </div>
                                 <div style="display: flex; gap: 6px; align-items: center;">
                                     <?php if ($rbDone): ?>

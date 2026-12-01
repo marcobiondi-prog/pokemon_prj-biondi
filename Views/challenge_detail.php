@@ -124,7 +124,7 @@
             </div>
 
             <div style="display: flex; gap: 1cqw; flex-wrap: wrap;">
-                <a href="/pokemon/lan_challenge-/public/" class="btn btn-primary" style="flex: 1; min-width: 120px;">Torna alla Dashboard</a>
+                <a href="<?php echo $homeUrl ?? './?url=dashboard'; ?>" class="btn btn-primary" style="flex: 1; min-width: 120px;">Torna alla Dashboard</a>
                 <?php if ($challenge['status'] === 'pending' && (int)$challenge['challenged_id'] === (int)$user['id']): ?>
                     <form method="POST" action="?url=challenges/accept" style="flex: 1; min-width: 120px;">
                         <input type="hidden" name="challenge_id" value="<?php echo (int)$challenge['id']; ?>">

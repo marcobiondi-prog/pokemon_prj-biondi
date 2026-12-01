@@ -41,7 +41,7 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Crea Challenge</button>
-                    <a href="/pokemon/lan_challenge-/public/" class="btn btn-secondary">Annulla</a>
+                    <a href="<?php echo $homeUrl ?? './?url=dashboard'; ?>" class="btn btn-secondary">Annulla</a>
                 </div>
             </form>
         </div>
@@ -49,10 +49,10 @@
         <script>
         let pokemonCache = [];
 
-        // Carica lista pokémon in background senza mostrare nulla finché l'utente non scrive
+        // Carica l'intero Pokédex Mondiale (1.025 Pokémon) in background
         async function loadPokemonList() {
             try {
-                const response = await fetch('<?php echo $linkPrefix ?? "?url="; ?>api/pokemon/list&limit=1000');
+                const response = await fetch('<?php echo $linkPrefix ?? "?url="; ?>api/pokemon/list&limit=1025');
                 const data = await response.json();
                 pokemonCache = data.pokemons || [];
             } catch (error) {
@@ -60,7 +60,7 @@
             }
         }
 
-        // Mostra le immagini dei pokémon SOLO quando l'utente scrive un nome nel campo
+        // Mostra i Pokémon con GIF animata quando l'utente scrive un nome o numero
         function displayPokemonList() {
             const searchInput = document.getElementById('pokemon_search_challenger');
             const container = document.getElementById('pokemon_list_challenger');
@@ -73,33 +73,41 @@
             }
 
             const filtered = pokemonCache
-                .filter(p => p.name.toLowerCase().includes(searchText))
-                .slice(0, 15);
+                .filter(p => p.name.toLowerCase().includes(searchText) || String(p.id) === searchText)
+                .slice(0, 20);
 
             if (filtered.length === 0) {
-                container.innerHTML = '<div style="padding: 8px; color: #666; font-size: 13px;">Nessun pokémon trovato</div>';
+                container.innerHTML = '<div style="padding: 8px; color: #666; font-size: 13px;">Nessun pokémon trovato nel database mondiale</div>';
                 container.style.display = 'block';
                 return;
             }
 
-            container.innerHTML = filtered.map(pokemon => `
-                <div style="padding: 8px; cursor: pointer; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 8px;" onclick="selectPokemon(${pokemon.id}, '${pokemon.name.replace(/'/g, "\\'")}', '${pokemon.image}')">
-                    <img src="${pokemon.image}" alt="${pokemon.name}" style="width: 40px; height: 40px;">
-                    <span>${pokemon.name}</span>
-                </div>
-            `).join('');
+            container.innerHTML = filtered.map(pokemon => {
+                const gif = pokemon.gif || pokemon.image;
+                const fb = pokemon.fallback || pokemon.image;
+                return `
+                    <div class="poke-search-row" onclick="selectPokemon(${pokemon.id}, '${pokemon.name.replace(/'/g, "\\'")}', '${gif}', '${fb}')">
+                        <img src="${gif}" onerror="this.onerror=null;this.src='${fb}';" alt="${pokemon.name}" class="poke-search-gif">
+                        <span><strong>#${pokemon.id}</strong> ${pokemon.name}</span>
+                    </div>
+                `;
+            }).join('');
             container.style.display = 'block';
         }
 
-        function selectPokemon(id, name, image) {
+        function selectPokemon(id, name, gif, fallback) {
             document.getElementById('pokemon_challenger').value = id;
             document.getElementById('pokemon_search_challenger').value = name;
 
             const selectedDiv = document.getElementById('pokemon_selected_challenger');
             selectedDiv.innerHTML = `
-                <strong>✓ Selezionato:</strong> <br>
-                <img src="${image}" alt="${name}" style="width: 60px; height: 60px; margin: 8px 0;">
-                <p style="margin: 0;"><strong>${name}</strong></p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <img src="${gif}" onerror="this.onerror=null;this.src='${fallback}';" alt="${name}" style="width: 64px; height: 64px; object-fit: contain;">
+                    <div>
+                        <strong>✓ #${id} ${name}</strong>
+                        <div style="font-size: 12px; color: #64748b;">Pronto per la sfida!</div>
+                    </div>
+                </div>
             `;
             selectedDiv.style.display = 'block';
             document.getElementById('pokemon_list_challenger').style.display = 'none';

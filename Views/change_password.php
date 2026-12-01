@@ -43,7 +43,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">Cambia Password</button>
-                <a href="/pokemon/lan_challenge-/public/?url=user/profile" class="btn btn-secondary" style="width: 100%; margin-top: 10px; text-align: center; display: inline-block;">
+                <a href="<?php echo $linkPrefix ?? '?url='; ?>user/profile" class="btn btn-secondary" style="width: 100%; margin-top: 10px; text-align: center; display: inline-block;">
                     Torna al Profilo
                 </a>
             </form>

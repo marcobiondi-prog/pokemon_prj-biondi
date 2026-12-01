@@ -53,7 +53,7 @@
             <div style="margin-top: 30px;">
                 <h3>Sicurezza</h3>
                 <p style="color: #666; margin-bottom: 20px;">Gestisci la tua password</p>
-                <a href="/pokemon/lan_challenge-/public/?url=user/change-password" class="btn btn-secondary" style="width: 100%;">
+                <a href="<?php echo $linkPrefix ?? '?url='; ?>user/change-password" class="btn btn-secondary" style="width: 100%;">
                     Cambia Password
                 </a>
             </div>
