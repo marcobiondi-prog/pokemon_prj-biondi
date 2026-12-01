@@ -1692,19 +1692,35 @@
     function initArenaParallax() {
         const screen = document.querySelector('.pokedex-screen');
         const main = document.querySelector('.studio-main');
+        const bottomBar = document.querySelector('.mobile-app-bottom-bar');
         if (!screen) return;
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let rafId = null;
+        let lastScrollTop = 0;
 
-        function updateParallax() {
+        function updateOnScroll() {
             rafId = null;
             const mainMax = main ? Math.max(0, main.scrollHeight - main.clientHeight) : 0;
             const winMax = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
             const useMain = mainMax >= winMax && mainMax > 20;
-            const scrollTop = useMain ? main.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
+            const rawScrollTop = useMain ? main.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
             const maxScroll = useMain ? mainMax : winMax;
+            const scrollTop = Math.max(0, Math.min(rawScrollTop, maxScroll));
 
             screen.classList.toggle('is-scrolled', scrollTop > 4);
+
+            // Auto-hide bottom bar allo scroll verso il basso, ricompare allo scroll verso l'alto
+            if (bottomBar) {
+                const delta = scrollTop - lastScrollTop;
+                if (maxScroll <= 20 || scrollTop <= 24) {
+                    bottomBar.classList.remove('is-hidden-on-scroll');
+                } else if (delta > 8 && scrollTop > 36) {
+                    bottomBar.classList.add('is-hidden-on-scroll');
+                } else if (delta < -6) {
+                    bottomBar.classList.remove('is-hidden-on-scroll');
+                }
+            }
+            lastScrollTop = scrollTop;
 
             if (reducedMotion || maxScroll <= 20) {
                 screen.style.setProperty('--bg-parallax-y', '0px');
@@ -1717,17 +1733,23 @@
         }
 
         function scheduleUpdate() {
-            if (!rafId) rafId = requestAnimationFrame(updateParallax);
+            if (!rafId) rafId = requestAnimationFrame(updateOnScroll);
         }
 
         if (main) {
             main.addEventListener('scroll', scheduleUpdate, { passive: true });
-            const mo = new MutationObserver(scheduleUpdate);
+            const mo = new MutationObserver(() => {
+                if (bottomBar && (main.scrollTop <= 24)) {
+                    bottomBar.classList.remove('is-hidden-on-scroll');
+                    lastScrollTop = main.scrollTop;
+                }
+                scheduleUpdate();
+            });
             mo.observe(main, { childList: true, subtree: true });
         }
         window.addEventListener('scroll', scheduleUpdate, { passive: true });
         window.addEventListener('resize', scheduleUpdate, { passive: true });
-        updateParallax();
+        updateOnScroll();
     }
 
     // ------------------------------------------------------------------------
