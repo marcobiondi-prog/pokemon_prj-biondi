@@ -37,7 +37,7 @@ $assetPrefix = $isSubdir ? '/pokemon/lan_challenge-/' : './';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=58">
+    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=59">
 </head>
 <body>
     <div class="pokedex-frame">

@@ -3224,10 +3224,10 @@ html, body {
 .pokedex-screen {
     background-color: #edf4fb !important;
     background-image:
-        linear-gradient(180deg, rgba(244, 249, 255, 0.62) 0%, rgba(235, 245, 255, 0.46) 52%, rgba(226, 242, 255, 0.58) 100%),
+        linear-gradient(180deg, rgba(244, 249, 255, 0.50) 0%, rgba(235, 245, 255, 0.34) 52%, rgba(226, 242, 255, 0.44) 100%),
         url('../img/arena-bg.jpg') !important;
     background-size: cover !important;
-    background-position: center center !important;
+    background-position: center 62% !important;
     background-repeat: no-repeat !important;
 }
 

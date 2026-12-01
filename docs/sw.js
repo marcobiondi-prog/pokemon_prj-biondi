@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pokechallenge-ghpages-v3';
+const CACHE_NAME = 'pokechallenge-ghpages-v4';
 const STATIC_FILES = [
     './',
     './index.html',
