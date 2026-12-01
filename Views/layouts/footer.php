@@ -302,6 +302,44 @@
         }
     })();
     </script>
+    <script>
+    (function() {
+        const screen = document.querySelector('.pokedex-screen');
+        const main = document.querySelector('.studio-main');
+        if (!screen) return;
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let rafId = null;
+
+        function updateParallax() {
+            rafId = null;
+            const mainMax = main ? Math.max(0, main.scrollHeight - main.clientHeight) : 0;
+            const winMax = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+            const useMain = mainMax >= winMax && mainMax > 20;
+            const scrollTop = useMain ? main.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
+            const maxScroll = useMain ? mainMax : winMax;
+
+            screen.classList.toggle('is-scrolled', scrollTop > 4);
+
+            if (reducedMotion || maxScroll <= 20) {
+                screen.style.setProperty('--bg-parallax-y', '0px');
+                return;
+            }
+            const isMobile = window.innerWidth <= 1440;
+            const maxShift = isMobile ? 72 : 52;
+            const offset = -Math.min(maxShift, scrollTop * 0.24);
+            screen.style.setProperty('--bg-parallax-y', offset.toFixed(1) + 'px');
+        }
+
+        function scheduleUpdate() {
+            if (!rafId) rafId = requestAnimationFrame(updateParallax);
+        }
+
+        if (main) main.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+        updateParallax();
+    })();
+    </script>
     <?php if (!empty($pageScript)) { echo $pageScript; } ?>
 </body>
 </html>

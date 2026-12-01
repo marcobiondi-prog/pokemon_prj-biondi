@@ -76,7 +76,7 @@ body {
 
 .pokedex-frame {
     width: min(1220px, calc(100vw - 32px));
-    height: min(675px, calc(100dvh - 32px));
+    height: min(585px, calc(100dvh - 48px));
     margin: 0 auto;
     display: flex;
 }
@@ -103,8 +103,8 @@ body {
             #a61217 50%,
             #8b0b10 80%,
             #6a060a 100%);
-    border-radius: 42px;
-    padding: 76px 102px 34px;
+    border-radius: 38px;
+    padding: 66px 102px 24px;
     box-shadow:
         0 34px 74px rgba(0, 0, 0, 0.68),
         0 10px 24px rgba(0, 0, 0, 0.42),
@@ -252,7 +252,7 @@ body {
 /* Centered Title on Top Pokédex Shell (positioned cleanly inside the top bezel) */
 .pokedex-shell-title {
     position: absolute;
-    top: 32px;
+    top: 27px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 3;
@@ -3219,16 +3219,31 @@ html, body {
 }
 
 /* ==========================================================================
-   Sfondo Tematico Pokémon Arena in Trasparenza (sostituisce sfondo crema)
+   Sfondo Tematico Pokémon Arena in Trasparenza + Parallasse GPU
    ========================================================================== */
 .pokedex-screen {
+    position: relative !important;
+    isolation: isolate;
     background-color: #edf4fb !important;
+    background-image: none !important;
+}
+
+.pokedex-screen::before {
+    content: "";
+    position: absolute;
+    inset: -14% 0 -14% 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #edf4fb;
     background-image:
         linear-gradient(180deg, rgba(244, 249, 255, 0.44) 0%, rgba(235, 245, 255, 0.28) 55%, rgba(226, 242, 255, 0.34) 100%),
-        url('../img/arena-bg.jpg?v=4') !important;
-    background-size: cover !important;
-    background-position: center 58% !important;
-    background-repeat: no-repeat !important;
+        url('../img/arena-bg.jpg?v=4');
+    background-size: cover;
+    background-position: center 58%;
+    background-repeat: no-repeat;
+    transform: translate3d(0, var(--bg-parallax-y, 0px), 0) scale(1.06);
+    will-change: transform;
+    transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (max-width: 1440px) {
@@ -3240,9 +3255,18 @@ html, body {
         background-color: #edf4fb !important;
     }
 
-    .pokedex-screen {
-        background-attachment: fixed !important;
-        background-position: center 72% !important;
+    .pokedex-screen::before {
+        position: fixed;
+        inset: -14vh 0 -14vh 0;
+        background-position: center 72%;
+        transform: translate3d(0, var(--bg-parallax-y, 0px), 0) scale(1.04);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pokedex-screen::before {
+        transform: none !important;
+        transition: none !important;
     }
 }
 
@@ -3272,17 +3296,41 @@ html, body {
     border-color: rgba(148, 184, 218, 0.38) !important;
 }
 
+/* Top bar con bottom shadow centrale sfumata lungo i bordi */
 .studio-topbar {
     position: sticky;
     top: 0;
     z-index: 900;
-    background: rgba(255, 255, 255, 0.92) !important;
+    overflow: visible !important;
+    background: rgba(255, 255, 255, 0.93) !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(148, 184, 218, 0.42) !important;
-    box-shadow:
-        0 4px 12px -2px rgba(15, 23, 42, 0.14),
-        0 10px 24px -6px rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 2px 5px -2px rgba(15, 23, 42, 0.12) !important;
+}
+
+.studio-topbar::after {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    bottom: -24px;
+    height: 24px;
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(
+        ellipse 56% 100% at 50% 0%,
+        rgba(15, 23, 42, 0.34) 0%,
+        rgba(15, 23, 42, 0.20) 36%,
+        rgba(15, 23, 42, 0.07) 66%,
+        rgba(15, 23, 42, 0) 100%
+    );
+    transition: opacity 0.2s ease;
+    opacity: 0.92;
+}
+
+.pokedex-screen.is-scrolled .studio-topbar::after {
+    opacity: 1;
 }
 
 .screen-bottom-nav {
