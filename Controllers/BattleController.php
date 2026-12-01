@@ -40,7 +40,7 @@ class BattleController
         include __DIR__ . '/../Views/battle_create.php';
     }
 
-    /** Store a new battle in the DB */
+    /** Store a new battle in the DB (CPU or Remote Email Invite) */
     public function store(): void
     {
         if (!isLoggedIn()) {
@@ -50,29 +50,28 @@ class BattleController
 
         $user = getCurrentUser();
         $challengerId = (int) ($user['id'] ?? 0);
+        $mode = ($_POST['mode'] ?? 'cpu') === 'remote' ? 'remote' : 'cpu';
+        $difficulty = ($_POST['difficulty'] ?? 'normal') === 'expert' ? 'expert' : 'normal';
+        $opponentEmail = trim((string) ($_POST['opponent_email'] ?? ''));
         $challengedId = (int) ($_POST['challenged_id'] ?? 0);
         $pokemonChallengerId = (int) ($_POST['pokemon_challenger_id'] ?? 0);
         $pokemonChallengedId = (int) ($_POST['pokemon_challenged_id'] ?? 0);
 
-        if (!$challengerId || !$challengedId || !$pokemonChallengerId) {
-            $_SESSION['error'] = 'Seleziona un avversario e il tuo Pokémon';
+        if (!$challengerId || !$pokemonChallengerId) {
+            $_SESSION['error'] = 'Seleziona il tuo Pokémon prima di iniziare!';
             header('Location: /pokemon/lan_challenge-/public/?url=battle/create');
             exit;
         }
 
-        // Se il Pokémon dell'avversario non è specificato, ne assegna uno casuale dal DB
+        // Assicura che il Pokémon scelto esista nel DB (importandolo dal Pokédex Mondiale se necessario)
+        $this->battleModel->getPokemonById($pokemonChallengerId);
+
         if (!$pokemonChallengedId) {
-            $allPokemons = $this->battleModel->getAllPokemons();
-            $pool = array_values(array_filter(
-                $allPokemons,
-                fn($p) => (int) $p['id'] !== $pokemonChallengerId
-            ));
-            if (empty($pool)) {
-                $pool = $allPokemons;
-            }
-            $randomOpponent = $pool[array_rand($pool)];
-            $pokemonChallengedId = (int) $randomOpponent['id'];
+            $epicPool = [3, 6, 9, 25, 94, 130, 149, 150, 248, 384, 445, 448, 658];
+            $pool = array_values(array_filter($epicPool, fn($x) => $x !== $pokemonChallengerId));
+            $pokemonChallengedId = $pool[array_rand($pool)];
         }
+        $this->battleModel->getPokemonById($pokemonChallengedId);
 
         $battleId = $this->battleModel->createBattle(
             $challengerId,
@@ -81,10 +80,25 @@ class BattleController
             $pokemonChallengedId
         );
 
+        $inviteToken = ($mode === 'remote') ? bin2hex(random_bytes(8)) : '';
+        $_SESSION['battle_meta'][$battleId] = [
+            'mode'           => $mode,
+            'difficulty'     => $difficulty,
+            'opponent_email' => $opponentEmail,
+            'invite_token'   => $inviteToken,
+            'status'         => ($mode === 'remote') ? 'waiting' : 'ongoing',
+        ];
+
+        if ($mode === 'remote' && $opponentEmail !== '' && function_exists('mail')) {
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $joinLink = "{$scheme}://{$host}/pokemon/lan_challenge-/public/?url=battle/join&token={$inviteToken}&id={$battleId}";
+            @mail($opponentEmail, '⚔️ Invito Battaglia PokéChallenge', "Collegati al server per combattere:\n{$joinLink}");
+        }
+
         unset($_SESSION['battle_state'][$battleId]);
 
-        $_SESSION['success'] = 'Battaglia creata! Usa Attacchi Fisici per ricaricare energia e Attacchi Speciali per colpire forte!';
-        header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId);
+        header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId . '&intro=1');
         exit;
     }
 
@@ -141,9 +155,22 @@ class BattleController
         $p1['hp'] = $state['p1_hp'];
         $p2['hp'] = $state['p2_hp'];
 
-        // Execute attack only when explicitly requested
-        if (($_GET['action'] ?? '') === 'attack') {
-            $moveType = ($_GET['move_type'] ?? 'physical') === 'special' ? 'special' : 'physical';
+        $meta = $_SESSION['battle_meta'][$battleId] ?? [];
+        $battle['mode'] = $meta['mode'] ?? 'cpu';
+        $battle['difficulty'] = $meta['difficulty'] ?? 'normal';
+        $battle['opponent_email'] = $meta['opponent_email'] ?? '';
+        $battle['invite_token'] = $meta['invite_token'] ?? '';
+
+        // Execute attack when explicitly requested or when CPU takes its turn
+        $act = $_GET['action'] ?? '';
+        if ($act === 'attack' || $act === 'cpu_attack') {
+            if ($act === 'cpu_attack') {
+                $cpuEn = (int) ($state['p2_energy'] ?? 50);
+                $prob = (($battle['difficulty'] ?? 'normal') === 'expert') ? 85 : 60;
+                $moveType = ($cpuEn >= self::SPECIAL_ENERGY_COST && random_int(1, 100) <= $prob) ? 'special' : 'physical';
+            } else {
+                $moveType = ($_GET['move_type'] ?? 'physical') === 'special' ? 'special' : 'physical';
+            }
             $turn = (int) $battle['turn'];
             $isP1Turn = ($turn % 2 === 1);
 
@@ -366,4 +393,36 @@ class BattleController
         header('Location: /pokemon/lan_challenge-/public/?url=dashboard');
         exit;
     }
+
+    /** Remote invite acceptance flow */
+    public function join(): void
+    {
+        $battleId = (int) ($_GET['id'] ?? $_POST['battle_id'] ?? 0);
+        $inviteToken = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
+        $battle = $battleId > 0 ? $this->battleModel->getBattle($battleId) : null;
+        if (!$battle) {
+            $_SESSION['error'] = 'Invito non trovato.';
+            header('Location: /pokemon/lan_challenge-/public/');
+            exit;
+        }
+        $challengerPokemon = $this->battleModel->getPokemonById((int) $battle['pokemon_challenger_id']);
+        $challengerName = 'Allenatore';
+        $inviteEmail = $_SESSION['battle_meta'][$battleId]['opponent_email'] ?? '';
+        include __DIR__ . '/../Views/battle_join.php';
+    }
+
+    /** JSON state endpoint for live remote polling */
+    public function apiState(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        $battleId = (int) ($_GET['id'] ?? 0);
+        $battle = $battleId > 0 ? $this->battleModel->getBattle($battleId) : null;
+        echo json_encode([
+            'id'     => $battleId,
+            'status' => $battle['status'] ?? 'not_found',
+            'turn'   => (int) ($battle['turn'] ?? 0),
+        ]);
+        exit;
+    }
 }
+

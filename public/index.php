@@ -55,6 +55,9 @@ $router->add('GET', 'battle/play', 'BattleController@play');
 $router->add('GET', 'battle/result', 'BattleController@result');
 $router->add('GET', 'battle/delete', 'BattleController@delete');
 $router->add('POST', 'battle/delete', 'BattleController@delete');
+$router->add('GET', 'battle/join', 'BattleController@join');
+$router->add('POST', 'battle/join', 'BattleController@join');
+$router->add('GET', 'api/battle/state', 'BattleController@apiState');
 
 // API REST (interagiscono con il database MySQL via PDO)
 $router->add('POST', 'api/auth/login', 'Api\AuthApiController@login');

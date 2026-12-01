@@ -1,8 +1,8 @@
-<?php $title = 'Nuova Battaglia Pokémon - Challenge App'; $hideNavUserMenu = true; require __DIR__ . '/layouts/header.php'; ?>
+<?php $title = 'Nuova Battaglia Pokémon - PokéChallenge'; $hideNavUserMenu = true; require __DIR__ . '/layouts/header.php'; ?>
         <div class="challenge-form">
             <h2>⚔️ Nuova Battaglia Pokémon</h2>
             <p style="font-size: 13px; color: #64748b; margin-top: -6px; margin-bottom: 16px;">
-                Database Mondiale Pokédex (1.025 Pokémon · Gen 1–9 con GIF animate e statistiche reali)
+                Scegli qualsiasi Pokémon dal Database Mondiale (1.025 Pokémon) e combatti contro la CPU o invita un avversario via email!
             </p>
 
             <?php if (!empty($_SESSION['error'])): ?>
@@ -13,37 +13,71 @@
 
             <form method="POST" action="<?php echo $linkPrefix ?? '?url='; ?>battle/store" class="form" id="battleCreateForm">
                 <input type="hidden" name="challenger_id" value="<?php echo (int) $user['id']; ?>">
+                <input type="hidden" id="battle_mode" name="mode" value="cpu">
 
+                <!-- Selettore Modalità: CPU vs Invito Remoto Email -->
                 <div class="form-group">
-                    <label for="challenged_id">Chi vuoi sfidare?</label>
-                    <select id="challenged_id" name="challenged_id" required class="form-control">
-                        <option value="">Seleziona un avversario</option>
-                        <?php foreach ($opponents as $opponent): ?>
-                            <option value="<?php echo (int) $opponent['id']; ?>">
-                                <?php echo htmlspecialchars(trim(($opponent['name'] ?? '') . ' ' . ($opponent['cognome'] ?? ''))); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <label>Modalità di Scontro</label>
+                    <div class="battle-mode-switcher" role="tablist">
+                        <button type="button" id="mode-btn-cpu" class="battle-mode-btn is-active" onclick="setBattleMode('cpu')">
+                            <span class="battle-mode-icon">🤖</span>
+                            <span class="battle-mode-text">
+                                <strong>Contro la CPU</strong>
+                                <small>Lotta immediata contro l'AI</small>
+                            </span>
+                        </button>
+                        <button type="button" id="mode-btn-remote" class="battle-mode-btn" onclick="setBattleMode('remote')">
+                            <span class="battle-mode-icon">📧</span>
+                            <span class="battle-mode-text">
+                                <strong>Invito Remoto Email</strong>
+                                <small>Sfida online sul server</small>
+                            </span>
+                        </button>
+                    </div>
                 </div>
 
+                <!-- Sezione CPU -->
+                <div id="cpu-options-section">
+                    <div class="form-group">
+                        <label for="cpu_difficulty">Difficoltà CPU</label>
+                        <select id="cpu_difficulty" name="difficulty" class="form-control">
+                            <option value="normal">🤖 CPU Normale — Strategia equilibrata</option>
+                            <option value="expert">🔥 CPU Esperto — Usa mosse speciali con astuzia</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sezione Invito Remoto via Email -->
+                <div id="remote-options-section" style="display: none;">
+                    <div class="form-group">
+                        <label for="opponent_email">📧 Email dell'Avversario da invitare</label>
+                        <input type="email" id="opponent_email" name="opponent_email" placeholder="es. amico@gmail.com" class="form-control">
+                        <div style="font-size: 12px; color: #64748b; margin-top: 6px;">
+                            Verrà generato un invito remoto con link diretto al server: l'avversario sceglierà il proprio Pokémon e combatterete in tempo reale.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scelta Tuo Pokémon (senza #) -->
                 <div class="form-group">
-                    <label for="pokemon_search_battle">🔴 Scegli il tuo Pokémon (Pokédex Mondiale)</label>
-                    <input type="text" id="pokemon_search_battle" placeholder="Es. Charizard, Rayquaza, Greninja, Mewtwo, Pikachu..." class="form-control" autocomplete="off" style="margin-bottom: 8px;">
+                    <label for="pokemon_search_battle">🔴 Scegli il tuo Pokémon</label>
+                    <input type="text" id="pokemon_search_battle" placeholder="Scrivi il nome (es. Charizard, Rayquaza, Greninja, Pikachu...)" class="form-control" autocomplete="off" style="margin-bottom: 8px;">
                     <div id="pokemon_list_battle" class="poke-search-dropdown" style="display: none;"></div>
                     <input type="hidden" id="pokemon_challenger_id" name="pokemon_challenger_id" required>
                     <div id="preview_challenger" class="poke-preview-card poke-preview-p1" style="display: none;"></div>
                 </div>
 
-                <div class="form-group">
-                    <label for="pokemon_search_opponent">🔵 Pokémon Avversario <span style="font-weight: 400; color: #64748b;">(opzionale — lascia vuoto per casuale)</span></label>
-                    <input type="text" id="pokemon_search_opponent" placeholder="Es. Blastoise, Lucario, Garchomp, Gengar..." class="form-control" autocomplete="off" style="margin-bottom: 8px;">
+                <!-- Scelta Pokémon Avversario (solo CPU — opzionale) -->
+                <div class="form-group" id="opponent-pokemon-group">
+                    <label for="pokemon_search_opponent">🔵 Pokémon della CPU <span style="font-weight: 400; color: #64748b;">(opzionale — vuoto = casuale)</span></label>
+                    <input type="text" id="pokemon_search_opponent" placeholder="Es. Blastoise, Mewtwo, Garchomp, Gengar..." class="form-control" autocomplete="off" style="margin-bottom: 8px;">
                     <div id="pokemon_list_opponent" class="poke-search-dropdown" style="display: none;"></div>
                     <input type="hidden" id="pokemon_challenged_id" name="pokemon_challenged_id">
                     <div id="preview_opponent" class="poke-preview-card poke-preview-p2" style="display: none;"></div>
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">⚔️ Inizia Battaglia</button>
+                    <button type="submit" id="battleSubmitBtn" class="btn btn-primary">⚔️ Inizia Scontro vs CPU</button>
                     <a href="<?php echo $homeUrl ?? './?url=dashboard'; ?>" class="btn btn-secondary">Annulla</a>
                 </div>
             </form>
@@ -53,6 +87,35 @@
         const apiPrefix = '<?php echo $linkPrefix ?? "?url="; ?>';
         let worldPokemons = [];
         const detailCache = {};
+
+        function setBattleMode(mode) {
+            document.getElementById('battle_mode').value = mode;
+            const btnCpu = document.getElementById('mode-btn-cpu');
+            const btnRemote = document.getElementById('mode-btn-remote');
+            const cpuSec = document.getElementById('cpu-options-section');
+            const remSec = document.getElementById('remote-options-section');
+            const oppPokeGroup = document.getElementById('opponent-pokemon-group');
+            const emailInput = document.getElementById('opponent_email');
+            const submitBtn = document.getElementById('battleSubmitBtn');
+
+            if (mode === 'remote') {
+                btnCpu.classList.remove('is-active');
+                btnRemote.classList.add('is-active');
+                cpuSec.style.display = 'none';
+                remSec.style.display = 'block';
+                oppPokeGroup.style.display = 'none';
+                emailInput.required = true;
+                submitBtn.textContent = '📧 Crea Scontro e Invita via Email';
+            } else {
+                btnRemote.classList.remove('is-active');
+                btnCpu.classList.add('is-active');
+                cpuSec.style.display = 'block';
+                remSec.style.display = 'none';
+                oppPokeGroup.style.display = 'block';
+                emailInput.required = false;
+                submitBtn.textContent = '⚔️ Inizia Scontro vs CPU';
+            }
+        }
 
         async function loadWorldPokedex() {
             try {
@@ -79,11 +142,11 @@
                 }
 
                 const filtered = worldPokemons
-                    .filter(p => p.name.toLowerCase().includes(q) || String(p.id) === q)
+                    .filter(p => p.name.toLowerCase().includes(q))
                     .slice(0, 20);
 
                 if (filtered.length === 0) {
-                    listEl.innerHTML = '<div style="padding: 10px; color: #64748b; font-size: 13px;">Nessun Pokémon trovato nel database mondiale</div>';
+                    listEl.innerHTML = '<div style="padding: 10px; color: #64748b; font-size: 13px;">Nessun Pokémon trovato</div>';
                     listEl.style.display = 'block';
                     return;
                 }
@@ -91,8 +154,8 @@
                 listEl.innerHTML = filtered.map(p => `
                     <div class="poke-search-row" data-id="${p.id}" data-name="${p.name.replace(/"/g, '&quot;')}">
                         <img src="${p.gif}" onerror="this.onerror=null;this.src='${p.fallback}';" alt="${p.name}" class="poke-search-gif">
-                        <div>
-                            <strong>#${p.id} ${p.name}</strong>
+                        <div style="flex: 1;">
+                            <strong>${p.name}</strong>
                         </div>
                     </div>
                 `).join('');
@@ -113,10 +176,10 @@
 
                 previewEl.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="${gif}" onerror="this.onerror=null;this.src='${fallback}';" alt="${name}" style="width: 68px; height: 68px; object-fit: contain;">
-                        <div>
-                            <strong>✓ #${id} ${name}</strong>
-                            <div style="font-size: 12px; color: #64748b;">Caricamento statistiche dal Pokédex Mondiale...</div>
+                        <img src="${gif}" onerror="this.onerror=null;this.src='${fallback}';" alt="${name}" style="width: 68px; height: 68px; object-fit: contain; cursor: pointer;" onclick="openPokemonSheet(${id})">
+                        <div style="flex: 1;">
+                            <strong>✓ ${name}</strong>
+                            <div style="font-size: 12px; color: #64748b;">Caricamento scheda...</div>
                         </div>
                     </div>
                 `;
@@ -132,10 +195,10 @@
                     if (detail && detail.id) {
                         const tipo = detail.tipo_primario + (detail.tipo_secondario ? ' / ' + detail.tipo_secondario : '');
                         previewEl.innerHTML = `
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                <img src="${detail.gif || gif}" onerror="this.onerror=null;this.src='${detail.artwork || fallback}';" alt="${detail.nome}" style="width: 72px; height: 72px; object-fit: contain;">
-                                <div>
-                                    <strong>✓ #${detail.id} ${detail.nome}</strong> — <em>${tipo}</em><br>
+                            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                <img src="${detail.gif || gif}" onerror="this.onerror=null;this.src='${detail.artwork || fallback}';" alt="${detail.nome}" style="width: 72px; height: 72px; object-fit: contain; cursor: pointer;" onclick="openPokemonSheet(${detail.id})">
+                                <div style="flex: 1; min-width: 150px;">
+                                    <strong>✓ ${detail.nome}</strong> — <em>${tipo}</em><br>
                                     <span style="font-size: 12px;">
                                         HP: <strong>${detail.hp}</strong> ·
                                         ATK: <strong>${detail.attacco}</strong> ·
@@ -144,6 +207,7 @@
                                         SPD: <strong>${detail.velocita}</strong>
                                     </span>
                                 </div>
+                                <button type="button" class="dex-action-btn" onclick="openPokemonSheet(${detail.id})">📋 Scheda</button>
                             </div>
                         `;
                     }
@@ -167,7 +231,15 @@
         document.getElementById('battleCreateForm').addEventListener('submit', function (e) {
             if (!document.getElementById('pokemon_challenger_id').value) {
                 e.preventDefault();
-                alert('Scrivi e seleziona il tuo Pokémon dal Pokédex Mondiale prima di iniziare la battaglia!');
+                alert('Scrivi e seleziona il tuo Pokémon prima di iniziare!');
+                return;
+            }
+            if (document.getElementById('battle_mode').value === 'remote') {
+                const email = document.getElementById('opponent_email').value.trim();
+                if (!email || !email.includes('@')) {
+                    e.preventDefault();
+                    alert('Inserisci un indirizzo email valido per invitare il tuo avversario!');
+                }
             }
         });
 
@@ -175,4 +247,3 @@
         </script>
 
 <?php require __DIR__ . '/layouts/footer.php'; ?>
-

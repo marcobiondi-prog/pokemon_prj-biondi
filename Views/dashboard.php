@@ -109,6 +109,7 @@
                                 $p2Gif = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$p2Id}.gif";
                                 $p1Art = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p1Id}.png";
                                 $p2Art = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p2Id}.png";
+                                $battleModeLabel = (($battle['mode'] ?? 'cpu') === 'remote') ? '📧 Remoto' : '🤖 CPU';
                             ?>
                                 <div class="dex-row">
                                     <div class="dex-row-info" style="flex: 1; min-width: 0;">
@@ -120,7 +121,8 @@
                                             <?php endif; ?>
                                         </h4>
                                         <div class="dex-row-sub">
-                                            <?php echo $isCompleted ? 'Conclusa' : 'In corso'; ?> ·
+                                            <?php echo $battleModeLabel; ?> ·
+                                            <?php echo $isCompleted ? 'Conclusa' : ((($battle['status'] ?? '') === 'waiting') ? 'In attesa invito' : 'In corso'); ?> ·
                                             Turni: <?php echo $turnsPlayed; ?> ·
                                             <?php echo htmlspecialchars($battleDate); ?>
                                         </div>
@@ -135,9 +137,9 @@
                                     </div>
                                     <div class="dex-row-visual">
                                         <div class="battle-row-gifs">
-                                            <img src="<?php echo htmlspecialchars($p1Gif); ?>" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p1Art); ?>';" alt="<?php echo htmlspecialchars($p1Name); ?>" class="battle-row-gif">
+                                            <img src="<?php echo htmlspecialchars($p1Gif); ?>" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p1Art); ?>';" alt="<?php echo htmlspecialchars($p1Name); ?>" class="battle-row-gif" style="cursor: pointer;" title="Apri scheda <?php echo htmlspecialchars($p1Name); ?>" onclick="openPokemonSheet(<?php echo $p1Id; ?>)">
                                             <span class="battle-row-vs">VS</span>
-                                            <img src="<?php echo htmlspecialchars($p2Gif); ?>" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p2Art); ?>';" alt="<?php echo htmlspecialchars($p2Name); ?>" class="battle-row-gif">
+                                            <img src="<?php echo htmlspecialchars($p2Gif); ?>" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p2Art); ?>';" alt="<?php echo htmlspecialchars($p2Name); ?>" class="battle-row-gif" style="cursor: pointer;" title="Apri scheda <?php echo htmlspecialchars($p2Name); ?>" onclick="openPokemonSheet(<?php echo $p2Id; ?>)">
                                         </div>
                                     </div>
                                 </div>

@@ -57,8 +57,196 @@
         </div>
     </div>
 
+    <!-- Scheda Personale Pokémon Modal (accessibile da tutta l'app) -->
+    <div id="pokemon-sheet-modal" class="poke-sheet-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="poke-sheet-title">
+        <div class="poke-sheet-dialog">
+            <button type="button" class="poke-sheet-close" onclick="closePokemonSheet()" aria-label="Chiudi scheda">✕</button>
+            <div id="poke-sheet-body" class="poke-sheet-body">
+                <div class="poke-sheet-loading">Caricamento scheda Pokémon...</div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/pokemon/lan_challenge-/assets/js/user-menu.js?v=5"></script>
+    <script src="/pokemon/lan_challenge-/assets/js/user-menu.js?v=6"></script>
+
+    <!-- Scheda Personale Pokémon Logic -->
+    <script>
+    (function() {
+        const apiBase = '<?php echo $linkPrefix ?? "?url="; ?>';
+        const sheetCache = {};
+
+        function typeSlug(t) {
+            return String(t || 'normale').toLowerCase().trim();
+        }
+
+        function statColor(val) {
+            if (val >= 110) return '#10b981';
+            if (val >= 80)  return '#22c55e';
+            if (val >= 55)  return '#f59e0b';
+            return '#ef4444';
+        }
+
+        function statBarRow(label, val) {
+            const pct = Math.min(100, Math.round((val / 180) * 100));
+            return `
+                <div class="poke-sheet-stat-row">
+                    <span class="poke-sheet-stat-name">${label}</span>
+                    <span class="poke-sheet-stat-num">${val}</span>
+                    <div class="poke-sheet-stat-track">
+                        <div class="poke-sheet-stat-fill" style="width: ${pct}%; background: ${statColor(val)};"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.openPokemonSheet = async function(idOrName) {
+            const modal = document.getElementById('pokemon-sheet-modal');
+            const body = document.getElementById('poke-sheet-body');
+            if (!modal || !body) return;
+
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            body.innerHTML = '<div class="poke-sheet-loading">Caricamento scheda dal Pokédex Mondiale...</div>';
+
+            try {
+                let p = sheetCache[idOrName];
+                if (!p) {
+                    const param = isNaN(Number(idOrName)) ? ('name=' + encodeURIComponent(idOrName)) : ('id=' + encodeURIComponent(idOrName));
+                    const res = await fetch(apiBase + 'api/pokemon/detail&' + param);
+                    p = await res.json();
+                    if (p && p.id) sheetCache[idOrName] = p;
+                }
+
+                if (!p || !p.id) {
+                    body.innerHTML = '<div class="poke-sheet-loading">Scheda Pokémon non disponibile.</div>';
+                    return;
+                }
+
+                const t1 = p.tipo_primario || 'Normale';
+                const t2 = p.tipo_secondario || '';
+                const gif = p.gif || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${p.id}.gif`;
+                const art = p.artwork || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png`;
+                const total = p.total_stats || ((p.hp||0)+(p.attacco||0)+(p.difesa||0)+(p.sp_attacco||0)+(p.sp_difesa||0)+(p.velocita||0));
+                const abilitiesHtml = (p.abilities && p.abilities.length)
+                    ? p.abilities.map(a => `<span class="poke-sheet-chip">${a}</span>`).join('')
+                    : '<span class="poke-sheet-chip">Standard</span>';
+                const strengthsHtml = (p.strengths && p.strengths.length)
+                    ? p.strengths.map(s => `<span class="poke-type-pill t-${typeSlug(s)}">${s}</span>`).join('')
+                    : '<span class="poke-sheet-muted">Bilanciato</span>';
+                const weaknessesHtml = (p.weaknesses && p.weaknesses.length)
+                    ? p.weaknesses.map(w => `<span class="poke-type-pill t-${typeSlug(w)}">${w}</span>`).join('')
+                    : '<span class="poke-sheet-muted">Nessuna particolare</span>';
+
+                body.innerHTML = `
+                    <div class="poke-sheet-hero type-${typeSlug(t1)}">
+                        <div class="poke-sheet-hero-top">
+                            <div>
+                                <div class="poke-sheet-dex-num">Pokédex Nazionale N. ${String(p.id).padStart(3, '0')}</div>
+                                <h3 id="poke-sheet-title" class="poke-sheet-name">${p.nome}</h3>
+                                <div class="poke-type-row" style="margin-top: 6px;">
+                                    <span class="poke-type-pill t-${typeSlug(t1)}">${t1}</span>
+                                    ${t2 ? `<span class="poke-type-pill t-${typeSlug(t2)}">${t2}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="poke-sheet-bst">
+                                <span class="poke-sheet-bst-label">TOTALE</span>
+                                <span class="poke-sheet-bst-val">${total}</span>
+                            </div>
+                        </div>
+                        <div class="poke-sheet-sprite-wrap">
+                            <img src="${gif}" onerror="this.onerror=null;this.src='${art}';" alt="${p.nome}" class="poke-sheet-sprite">
+                        </div>
+                    </div>
+
+                    <div class="poke-sheet-content">
+                        <div class="poke-sheet-bio-grid">
+                            <div class="poke-sheet-bio-item">
+                                <span class="poke-sheet-bio-label">Altezza</span>
+                                <strong>${p.height_m || '—'}</strong>
+                            </div>
+                            <div class="poke-sheet-bio-item">
+                                <span class="poke-sheet-bio-label">Peso</span>
+                                <strong>${p.weight_kg || '—'}</strong>
+                            </div>
+                            <div class="poke-sheet-bio-item">
+                                <span class="poke-sheet-bio-label">Exp Base</span>
+                                <strong>${p.base_experience || '—'}</strong>
+                            </div>
+                        </div>
+
+                        <div class="poke-sheet-section">
+                            <h4 class="poke-sheet-section-title">📊 Statistiche Base</h4>
+                            ${statBarRow('HP', p.hp)}
+                            ${statBarRow('ATK', p.attacco)}
+                            ${statBarRow('DEF', p.difesa)}
+                            ${statBarRow('SP.ATK', p.sp_attacco)}
+                            ${statBarRow('SP.DEF', p.sp_difesa)}
+                            ${statBarRow('SPD', p.velocita)}
+                        </div>
+
+                        <div class="poke-sheet-section">
+                            <h4 class="poke-sheet-section-title">✨ Abilità</h4>
+                            <div class="poke-sheet-chips">${abilitiesHtml}</div>
+                        </div>
+
+                        ${p.physical_move && p.special_move ? `
+                        <div class="poke-sheet-section">
+                            <h4 class="poke-sheet-section-title">⚔️ Mosse in Arena</h4>
+                            <div class="poke-sheet-moves-grid">
+                                <div class="poke-sheet-move-card">
+                                    <img src="${p.physical_move.gif}" alt="${p.physical_move.name}">
+                                    <div>
+                                        <span class="poke-sheet-move-cat">Fisica</span>
+                                        <strong>${p.physical_move.name}</strong>
+                                    </div>
+                                </div>
+                                <div class="poke-sheet-move-card">
+                                    <img src="${p.special_move.gif}" alt="${p.special_move.name}">
+                                    <div>
+                                        <span class="poke-sheet-move-cat special">Speciale</span>
+                                        <strong>${p.special_move.name}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>` : ''}
+
+                        <div class="poke-sheet-section poke-sheet-matchups">
+                            <div>
+                                <h4 class="poke-sheet-section-title">💪 Forte contro</h4>
+                                <div class="poke-type-row">${strengthsHtml}</div>
+                            </div>
+                            <div>
+                                <h4 class="poke-sheet-section-title">🛡️ Debole contro</h4>
+                                <div class="poke-type-row">${weaknessesHtml}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                console.error('Errore scheda Pokémon:', err);
+                body.innerHTML = '<div class="poke-sheet-loading">Impossibile caricare la scheda Pokémon.</div>';
+            }
+        };
+
+        window.closePokemonSheet = function() {
+            const modal = document.getElementById('pokemon-sheet-modal');
+            if (modal) modal.style.display = 'none';
+            document.body.style.overflow = '';
+        };
+
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('pokemon-sheet-modal');
+            if (modal && e.target === modal) {
+                window.closePokemonSheet();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') window.closePokemonSheet();
+        });
+    })();
+    </script>
 
     <!-- PWA Service Worker & Mobile Install Banner Logic -->
     <script>

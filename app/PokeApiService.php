@@ -161,7 +161,7 @@ class PokeApiService
 
         if (file_exists($cacheFile) && (time() - filemtime($cacheFile) < 2592000)) {
             $cached = json_decode((string) file_get_contents($cacheFile), true);
-            if (is_array($cached) && !empty($cached['id'])) {
+            if (is_array($cached) && !empty($cached['id']) && !empty($cached['sheet_v2'])) {
                 return $cached;
             }
         }
@@ -188,26 +188,57 @@ class PokeApiService
             $types[] = self::translateType($t['type']['name'] ?? 'normal');
         }
 
+        $abilities = [];
+        foreach ($data['abilities'] ?? [] as $ab) {
+            $abName = $ab['ability']['name'] ?? '';
+            if ($abName !== '') {
+                $abilities[] = self::formatName($abName) . (!empty($ab['is_hidden']) ? ' (Nascosta)' : '');
+            }
+        }
+
         $nome = self::formatName($data['name'] ?? ('Pokemon #' . $id));
+        $primaryType = $types[0] ?? 'Normale';
+        $hp = $stats['hp'] ?? 60;
+        $atk = $stats['attack'] ?? 60;
+        $def = $stats['defense'] ?? 60;
+        $spAtk = $stats['special-attack'] ?? 60;
+        $spDef = $stats['special-defense'] ?? 60;
+        $spd = $stats['speed'] ?? 60;
+        $totalStats = $hp + $atk + $def + $spAtk + $spDef + $spd;
+
+        $heightDm = (int) ($data['height'] ?? 0);
+        $weightHg = (int) ($data['weight'] ?? 0);
+
+        $matchups = self::getTypeMatchups($primaryType);
 
         $pokemon = [
             'id'              => $id,
             'nome'            => $nome,
             'name'            => $nome,
-            'tipo_primario'   => $types[0] ?? 'Normale',
+            'tipo_primario'   => $primaryType,
             'tipo_secondario' => $types[1] ?? null,
-            'hp'              => $stats['hp'] ?? 60,
-            'attacco'         => $stats['attack'] ?? 60,
-            'difesa'          => $stats['defense'] ?? 60,
-            'sp_attacco'      => $stats['special-attack'] ?? 60,
-            'sp_difesa'       => $stats['special-defense'] ?? 60,
-            'velocita'        => $stats['speed'] ?? 60,
+            'hp'              => $hp,
+            'attacco'         => $atk,
+            'difesa'          => $def,
+            'sp_attacco'      => $spAtk,
+            'sp_difesa'       => $spDef,
+            'velocita'        => $spd,
+            'total_stats'     => $totalStats,
+            'abilities'       => $abilities,
+            'base_experience' => (int) ($data['base_experience'] ?? 0),
+            'height'          => $heightDm,
+            'weight'          => $weightHg,
+            'height_m'        => number_format($heightDm / 10, 1, ',', '.') . ' m',
+            'weight_kg'       => number_format($weightHg / 10, 1, ',', '.') . ' kg',
+            'physical_move'   => self::getMoveForType($primaryType, 'physical'),
+            'special_move'    => self::getMoveForType($primaryType, 'special'),
+            'strengths'       => $matchups['strengths'],
+            'weaknesses'      => $matchups['weaknesses'],
             'descrizionr'     => 'Pokémon #' . $id . ' dal Pokédex Mondiale.',
             'gif'             => self::getAnimatedGifUrl($id),
             'gen5_gif'        => self::getGen5GifUrl($id),
             'artwork'         => self::getArtworkUrl($id),
-            'height'          => (int) ($data['height'] ?? 0),
-            'weight'          => (int) ($data['weight'] ?? 0),
+            'sheet_v2'        => true,
         ];
 
         @file_put_contents($cacheFile, json_encode($pokemon, JSON_UNESCAPED_UNICODE));
@@ -216,6 +247,34 @@ class PokeApiService
         }
 
         return $pokemon;
+    }
+
+    /**
+     * Punti di forza e debolezze per tipo (in italiano).
+     */
+    public static function getTypeMatchups(string $tipo): array
+    {
+        $map = [
+            'Fuoco'    => ['strengths' => ['Erba', 'Ghiaccio', 'Insetto', 'Acciaio'], 'weaknesses' => ['Acqua', 'Terra', 'Roccia']],
+            'Acqua'    => ['strengths' => ['Fuoco', 'Terra', 'Roccia'], 'weaknesses' => ['Erba', 'Elettro']],
+            'Erba'     => ['strengths' => ['Acqua', 'Terra', 'Roccia'], 'weaknesses' => ['Fuoco', 'Ghiaccio', 'Volante', 'Veleno', 'Insetto']],
+            'Elettro'  => ['strengths' => ['Acqua', 'Volante'], 'weaknesses' => ['Terra']],
+            'Ghiaccio' => ['strengths' => ['Erba', 'Terra', 'Volante', 'Drago'], 'weaknesses' => ['Fuoco', 'Lotta', 'Roccia', 'Acciaio']],
+            'Lotta'    => ['strengths' => ['Normale', 'Ghiaccio', 'Roccia', 'Buio', 'Acciaio'], 'weaknesses' => ['Volante', 'Psico', 'Folletto']],
+            'Veleno'   => ['strengths' => ['Erba', 'Folletto'], 'weaknesses' => ['Terra', 'Psico']],
+            'Terra'    => ['strengths' => ['Fuoco', 'Elettro', 'Veleno', 'Roccia', 'Acciaio'], 'weaknesses' => ['Acqua', 'Erba', 'Ghiaccio']],
+            'Volante'  => ['strengths' => ['Erba', 'Lotta', 'Insetto'], 'weaknesses' => ['Elettro', 'Ghiaccio', 'Roccia']],
+            'Psico'    => ['strengths' => ['Lotta', 'Veleno'], 'weaknesses' => ['Insetto', 'Spettro', 'Buio']],
+            'Insetto'  => ['strengths' => ['Erba', 'Psico', 'Buio'], 'weaknesses' => ['Fuoco', 'Volante', 'Roccia']],
+            'Roccia'   => ['strengths' => ['Fuoco', 'Ghiaccio', 'Volante', 'Insetto'], 'weaknesses' => ['Acqua', 'Erba', 'Lotta', 'Terra', 'Acciaio']],
+            'Spettro'  => ['strengths' => ['Psico', 'Spettro'], 'weaknesses' => ['Spettro', 'Buio']],
+            'Drago'    => ['strengths' => ['Drago'], 'weaknesses' => ['Ghiaccio', 'Drago', 'Folletto']],
+            'Buio'     => ['strengths' => ['Psico', 'Spettro'], 'weaknesses' => ['Lotta', 'Insetto', 'Folletto']],
+            'Acciaio'  => ['strengths' => ['Ghiaccio', 'Roccia', 'Folletto'], 'weaknesses' => ['Fuoco', 'Lotta', 'Terra']],
+            'Folletto' => ['strengths' => ['Lotta', 'Drago', 'Buio'], 'weaknesses' => ['Veleno', 'Acciaio']],
+            'Normale'  => ['strengths' => [], 'weaknesses' => ['Lotta']],
+        ];
+        return $map[$tipo] ?? ['strengths' => [], 'weaknesses' => []];
     }
 
     /**

@@ -88,7 +88,7 @@
                 return `
                     <div class="poke-search-row" onclick="selectPokemon(${pokemon.id}, '${pokemon.name.replace(/'/g, "\\'")}', '${gif}', '${fb}')">
                         <img src="${gif}" onerror="this.onerror=null;this.src='${fb}';" alt="${pokemon.name}" class="poke-search-gif">
-                        <span><strong>#${pokemon.id}</strong> ${pokemon.name}</span>
+                        <span><strong>${pokemon.name}</strong></span>
                     </div>
                 `;
             }).join('');
@@ -101,12 +101,13 @@
 
             const selectedDiv = document.getElementById('pokemon_selected_challenger');
             selectedDiv.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <img src="${gif}" onerror="this.onerror=null;this.src='${fallback}';" alt="${name}" style="width: 64px; height: 64px; object-fit: contain;">
-                    <div>
-                        <strong>✓ #${id} ${name}</strong>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <img src="${gif}" onerror="this.onerror=null;this.src='${fallback}';" alt="${name}" style="width: 64px; height: 64px; object-fit: contain; cursor: pointer;" onclick="openPokemonSheet(${id})">
+                    <div style="flex: 1;">
+                        <strong>✓ ${name}</strong>
                         <div style="font-size: 12px; color: #64748b;">Pronto per la sfida!</div>
                     </div>
+                    <button type="button" class="dex-action-btn" onclick="openPokemonSheet(${id})">📋 Scheda</button>
                 </div>
             `;
             selectedDiv.style.display = 'block';

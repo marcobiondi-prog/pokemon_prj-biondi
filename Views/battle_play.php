@@ -18,12 +18,28 @@
     $nextAttackerName = $isP1Turn ? $p1['nome'] : $p2['nome'];
     $nextTargetSide = $isP1Turn ? 'p2' : 'p1';
 
+    $battleMode = $battle['mode'] ?? 'cpu'; // 'cpu' | 'remote' | 'local'
+    $isCpuMode = ($battleMode === 'cpu');
+    $isRemoteMode = ($battleMode === 'remote');
+    $isWaitingOpponent = $isRemoteMode && (($battle['status'] ?? '') === 'waiting');
+    $mySide = $mySide ?? 'p1';
+    $isCpuTurn = $isCpuMode && !$isP1Turn && !$isWaitingOpponent;
+    $isRemoteWaitingTurn = $isRemoteMode && !$isWaitingOpponent && (($isP1Turn && $mySide !== 'p1') || (!$isP1Turn && $mySide !== 'p2'));
+
+    $opponentEmail = $battle['opponent_email'] ?? '';
+    $opponentTrainerName = $battle['opponent_name'] ?? ($isCpuMode ? 'CPU AI' : ($opponentEmail ?: 'Avversario'));
+    $inviteToken = $battle['invite_token'] ?? '';
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ? 'https' : 'http';
+    $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost:9000';
+    $inviteUrl = $inviteToken ? ($scheme . '://' . $host . '/' . ($linkPrefix ?? '?url=') . 'battle/join&token=' . urlencode($inviteToken)) : '';
+    $mailtoSubject = rawurlencode('⚔️ Sfida Pokémon da ' . ($user['name'] ?? 'un Allenatore') . ' su PokéChallenge!');
+    $mailtoBody = rawurlencode("Ciao!\n\nTi sfido a uno scontro Pokémon live su PokéChallenge Arena!\nHo scelto " . ($p1['nome'] ?? 'il mio Pokémon') . ".\n\nCollegati al server da questo link per scegliere il tuo Pokémon e iniziare la battaglia:\n" . $inviteUrl . "\n\nBuona fortuna!");
+    $mailtoHref = 'mailto:' . rawurlencode($opponentEmail) . '?subject=' . $mailtoSubject . '&body=' . $mailtoBody;
+
     $p1Id = (int) $p1['id'];
     $p2Id = (int) $p2['id'];
     $p1Sprite = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$p1Id}.gif";
     $p2Sprite = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$p2Id}.gif";
-    $p1Gen5 = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/{$p1Id}.gif";
-    $p2Gen5 = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/{$p2Id}.gif";
     $p1Fallback = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p1Id}.png";
     $p2Fallback = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$p2Id}.png";
 
@@ -49,6 +65,79 @@
     };
 ?>
 
+        <!-- ===============================================================
+             EFFETTO 3D INTRO SCONTRO: Card che ruotano in 3D con VS al centro
+             =============================================================== -->
+        <?php if (!$isWaitingOpponent): ?>
+        <div id="battle-3d-intro" class="battle-3d-overlay" style="display: none;" role="dialog" aria-label="Introduzione 3D Battaglia">
+            <div class="battle-3d-stage">
+                <!-- Card 3D Sinistra (Pokémon 1) -->
+                <div class="card-3d-scene">
+                    <div class="card-3d-flipper card-3d-left">
+                        <div class="card-3d-face card-3d-front <?php echo $typeClass($p1['tipo_primario']); ?>">
+                            <div class="card-3d-tag"><?php echo htmlspecialchars($user['name'] ?? 'Tu'); ?></div>
+                            <img src="<?php echo htmlspecialchars($p1Sprite); ?>"
+                                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p1Fallback); ?>';"
+                                 alt="<?php echo htmlspecialchars($p1['nome']); ?>"
+                                 class="card-3d-gif">
+                            <div class="card-3d-name"><?php echo htmlspecialchars($p1['nome']); ?></div>
+                            <div class="card-3d-types">
+                                <span class="poke-type-pill <?php echo $pillClass($p1['tipo_primario']); ?>"><?php echo htmlspecialchars($p1['tipo_primario']); ?></span>
+                            </div>
+                            <div class="card-3d-mini-stats">
+                                <span>HP <?php echo $p1MaxHp; ?></span>
+                                <span>ATK <?php echo (int) $p1['attacco']; ?></span>
+                                <span>SPD <?php echo (int) $p1['velocita']; ?></span>
+                            </div>
+                        </div>
+                        <div class="card-3d-face card-3d-back">
+                            <div class="card-3d-back-emblem">
+                                <div class="card-3d-pokeball"></div>
+                                <span>POKÉCHALLENGE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Badge VS Centrale Esplosivo -->
+                <div class="battle-3d-vs-wrap">
+                    <div class="battle-3d-vs-ring"></div>
+                    <div class="battle-3d-vs-badge">VS</div>
+                </div>
+
+                <!-- Card 3D Destra (Pokémon 2) -->
+                <div class="card-3d-scene">
+                    <div class="card-3d-flipper card-3d-right">
+                        <div class="card-3d-face card-3d-front <?php echo $typeClass($p2['tipo_primario']); ?>">
+                            <div class="card-3d-tag"><?php echo htmlspecialchars($opponentTrainerName); ?></div>
+                            <img src="<?php echo htmlspecialchars($p2Sprite); ?>"
+                                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p2Fallback); ?>';"
+                                 alt="<?php echo htmlspecialchars($p2['nome']); ?>"
+                                 class="card-3d-gif">
+                            <div class="card-3d-name"><?php echo htmlspecialchars($p2['nome']); ?></div>
+                            <div class="card-3d-types">
+                                <span class="poke-type-pill <?php echo $pillClass($p2['tipo_primario']); ?>"><?php echo htmlspecialchars($p2['tipo_primario']); ?></span>
+                            </div>
+                            <div class="card-3d-mini-stats">
+                                <span>HP <?php echo $p2MaxHp; ?></span>
+                                <span>ATK <?php echo (int) $p2['attacco']; ?></span>
+                                <span>SPD <?php echo (int) $p2['velocita']; ?></span>
+                            </div>
+                        </div>
+                        <div class="card-3d-face card-3d-back">
+                            <div class="card-3d-back-emblem">
+                                <div class="card-3d-pokeball"></div>
+                                <span>POKÉCHALLENGE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="battle-3d-start-btn" onclick="close3DIntro()">⚔️ Inizia Scontro!</button>
+        </div>
+        <?php endif; ?>
+
         <?php if (!empty($_SESSION['success'])): ?>
             <div class="alert alert-success">
                 <?php echo htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?>
@@ -58,6 +147,47 @@
         <?php if (!empty($_SESSION['error'])): ?>
             <div class="alert alert-danger">
                 <?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
+            </div>
+        <?php endif; ?>
+
+        <!-- Barra Info Modalità + Tasto Intro 3D -->
+        <div class="arena-mode-bar">
+            <div class="arena-mode-badges">
+                <?php if ($isRemoteMode): ?>
+                    <span class="arena-mode-pill remote">📧 Scontro Remoto · <?php echo htmlspecialchars($opponentEmail ?: $opponentTrainerName); ?></span>
+                <?php else: ?>
+                    <span class="arena-mode-pill cpu">🤖 Scontro vs CPU<?php echo ($battle['difficulty'] ?? '') === 'expert' ? ' (Esperto)' : ''; ?></span>
+                <?php endif; ?>
+            </div>
+            <?php if (!$isWaitingOpponent): ?>
+                <button type="button" class="dex-action-btn" onclick="play3DIntro()">🎬 Intro 3D</button>
+            <?php endif; ?>
+        </div>
+
+        <!-- Pannello Invito Remoto via Email (quando l'avversario deve ancora collegarsi) -->
+        <?php if ($isRemoteMode && $inviteUrl): ?>
+            <div class="remote-invite-box <?php echo $isWaitingOpponent ? 'is-waiting' : 'is-connected'; ?>">
+                <div class="remote-invite-top">
+                    <div>
+                        <strong>
+                            <?php if ($isWaitingOpponent): ?>
+                                ⏳ In attesa che <?php echo htmlspecialchars($opponentEmail ?: 'l\'avversario'); ?> si colleghi al server...
+                            <?php else: ?>
+                                ✅ <?php echo htmlspecialchars($opponentTrainerName); ?> è connesso allo scontro!
+                            <?php endif; ?>
+                        </strong>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
+                            Invia l'invito via email o condividi il link diretto del server con il tuo avversario.
+                        </div>
+                    </div>
+                </div>
+                <div class="remote-invite-link-row">
+                    <input type="text" id="remote-invite-url-input" value="<?php echo htmlspecialchars($inviteUrl); ?>" readonly class="form-control" style="font-size: 12px;">
+                </div>
+                <div class="remote-invite-actions">
+                    <a href="<?php echo htmlspecialchars($mailtoHref); ?>" class="dex-action-btn dex-action-primary">📧 Invia Email</a>
+                    <button type="button" class="dex-action-btn" onclick="copyInviteLink()">📋 Copia Link</button>
+                </div>
             </div>
         <?php endif; ?>
 
@@ -92,18 +222,23 @@
                         <?php endif; ?>
 
                         <div class="poke-card-top">
-                            <h3 class="poke-card-name"><?php echo htmlspecialchars($p1['nome']); ?></h3>
+                            <h3 class="poke-card-name" style="cursor: pointer;" onclick="openPokemonSheet(<?php echo $p1Id; ?>)" title="Apri scheda personale">
+                                <?php echo htmlspecialchars($p1['nome']); ?>
+                            </h3>
                             <span class="poke-turn-pill"><?php echo $isP1Turn ? '⚡ Tuo turno' : 'Turno ' . $currentTurn; ?></span>
                         </div>
 
-                        <div class="poke-type-row">
-                            <span class="poke-type-pill <?php echo $pillClass($p1['tipo_primario']); ?>"><?php echo htmlspecialchars($p1['tipo_primario']); ?></span>
-                            <?php if (!empty($p1['tipo_secondario'])): ?>
-                                <span class="poke-type-pill <?php echo $pillClass($p1['tipo_secondario']); ?>"><?php echo htmlspecialchars($p1['tipo_secondario']); ?></span>
-                            <?php endif; ?>
+                        <div class="poke-type-row" style="justify-content: space-between; align-items: center;">
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <span class="poke-type-pill <?php echo $pillClass($p1['tipo_primario']); ?>"><?php echo htmlspecialchars($p1['tipo_primario']); ?></span>
+                                <?php if (!empty($p1['tipo_secondario'])): ?>
+                                    <span class="poke-type-pill <?php echo $pillClass($p1['tipo_secondario']); ?>"><?php echo htmlspecialchars($p1['tipo_secondario']); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <button type="button" class="poke-sheet-trigger" onclick="openPokemonSheet(<?php echo $p1Id; ?>)">📋 Scheda</button>
                         </div>
 
-                        <div class="poke-sprite-stage">
+                        <div class="poke-sprite-stage" style="cursor: pointer;" onclick="openPokemonSheet(<?php echo $p1Id; ?>)" title="Tocca per vedere la scheda completa">
                             <img class="poke-sprite-img"
                                  src="<?php echo htmlspecialchars($p1Sprite); ?>"
                                  onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p1Fallback); ?>';"
@@ -143,22 +278,41 @@
                         <?php endif; ?>
 
                         <div class="poke-card-top">
-                            <h3 class="poke-card-name"><?php echo htmlspecialchars($p2['nome']); ?></h3>
-                            <span class="poke-turn-pill"><?php echo !$isP1Turn ? '⚡ Tuo turno' : 'Avversario'; ?></span>
+                            <h3 class="poke-card-name" style="cursor: pointer;" onclick="openPokemonSheet(<?php echo $p2Id; ?>)" title="Apri scheda personale">
+                                <?php echo $isWaitingOpponent ? 'In attesa...' : htmlspecialchars($p2['nome']); ?>
+                            </h3>
+                            <span class="poke-turn-pill">
+                                <?php
+                                    if ($isWaitingOpponent) echo '⏳ Invitato';
+                                    elseif (!$isP1Turn) echo ($isCpuMode ? '🤖 Turno CPU' : '⚡ Turno avversario');
+                                    else echo ($isCpuMode ? '🤖 CPU' : htmlspecialchars($opponentTrainerName));
+                                ?>
+                            </span>
                         </div>
 
-                        <div class="poke-type-row">
-                            <span class="poke-type-pill <?php echo $pillClass($p2['tipo_primario']); ?>"><?php echo htmlspecialchars($p2['tipo_primario']); ?></span>
-                            <?php if (!empty($p2['tipo_secondario'])): ?>
-                                <span class="poke-type-pill <?php echo $pillClass($p2['tipo_secondario']); ?>"><?php echo htmlspecialchars($p2['tipo_secondario']); ?></span>
+                        <div class="poke-type-row" style="justify-content: space-between; align-items: center;">
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <?php if (!$isWaitingOpponent): ?>
+                                    <span class="poke-type-pill <?php echo $pillClass($p2['tipo_primario']); ?>"><?php echo htmlspecialchars($p2['tipo_primario']); ?></span>
+                                    <?php if (!empty($p2['tipo_secondario'])): ?>
+                                        <span class="poke-type-pill <?php echo $pillClass($p2['tipo_secondario']); ?>"><?php echo htmlspecialchars($p2['tipo_secondario']); ?></span>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+                            <?php if (!$isWaitingOpponent): ?>
+                                <button type="button" class="poke-sheet-trigger" onclick="openPokemonSheet(<?php echo $p2Id; ?>)">📋 Scheda</button>
                             <?php endif; ?>
                         </div>
 
-                        <div class="poke-sprite-stage">
-                            <img class="poke-sprite-img"
-                                 src="<?php echo htmlspecialchars($p2Sprite); ?>"
-                                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p2Fallback); ?>';"
-                                 alt="<?php echo htmlspecialchars($p2['nome']); ?>">
+                        <div class="poke-sprite-stage" <?php if (!$isWaitingOpponent): ?>style="cursor: pointer;" onclick="openPokemonSheet(<?php echo $p2Id; ?>)" title="Tocca per vedere la scheda completa"<?php endif; ?>>
+                            <?php if ($isWaitingOpponent): ?>
+                                <div style="font-size: 46px; opacity: 0.4;">❓</div>
+                            <?php else: ?>
+                                <img class="poke-sprite-img"
+                                     src="<?php echo htmlspecialchars($p2Sprite); ?>"
+                                     onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($p2Fallback); ?>';"
+                                     alt="<?php echo htmlspecialchars($p2['nome']); ?>">
+                            <?php endif; ?>
                             <div id="fx-p2" class="battle-fx-overlay <?php echo $lastTarget === 'p2' ? 'active' : ''; ?>">
                                 <img id="fx-img-p2" src="<?php echo $lastTarget === 'p2' ? htmlspecialchars($lastAttack['gif']) : ''; ?>" alt="Effetto attacco">
                             </div>
@@ -183,42 +337,56 @@
                     </article>
                 </div>
 
-                <!-- Dock Mosse (Proposal 3) -->
-                <div class="arena-move-dock">
-                    <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=physical"
-                       class="move-btn move-btn-physical"
-                       data-gif="<?php echo htmlspecialchars($physicalMove['gif']); ?>"
-                       data-target="<?php echo $nextTargetSide; ?>"
-                       onclick="return triggerAttackAnimation(event, this);">
-                        <img class="move-btn-gif" src="<?php echo htmlspecialchars($physicalMove['gif']); ?>" alt="Attacco Fisico">
-                        <span class="move-btn-meta">
-                            <span class="move-btn-title">Attacco Fisico · <?php echo htmlspecialchars($physicalMove['name']); ?></span>
-                            <span class="move-btn-sub"><?php echo htmlspecialchars($nextAttackerName); ?> · +<?php echo $physicalGain; ?>% Energia ⚡</span>
-                        </span>
-                    </a>
-
-                    <?php if ($canUseSpecial): ?>
-                        <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=special"
-                           class="move-btn move-btn-special"
-                           data-gif="<?php echo htmlspecialchars($specialMove['gif']); ?>"
+                <!-- Dock Mosse / Turno CPU / Attesa Remoto -->
+                <?php if ($isWaitingOpponent): ?>
+                    <div class="cpu-thinking-banner">
+                        ⏳ Appena <strong><?php echo htmlspecialchars($opponentEmail ?: 'l\'avversario'); ?></strong> apre il link di invito e sceglie il suo Pokémon, la battaglia inizierà automaticamente con l'effetto 3D!
+                    </div>
+                <?php elseif ($isCpuTurn): ?>
+                    <div class="cpu-thinking-banner" id="cpu-thinking-box">
+                        🤖 <strong><?php echo htmlspecialchars($p2['nome']); ?> (CPU)</strong> sta scegliendo la sua mossa...
+                    </div>
+                <?php elseif ($isRemoteWaitingTurn): ?>
+                    <div class="cpu-thinking-banner">
+                        ⏳ In attesa della mossa di <strong><?php echo htmlspecialchars($nextAttackerName); ?></strong> dal dispositivo remoto...
+                    </div>
+                <?php else: ?>
+                    <div class="arena-move-dock">
+                        <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=physical"
+                           class="move-btn move-btn-physical"
+                           data-gif="<?php echo htmlspecialchars($physicalMove['gif']); ?>"
                            data-target="<?php echo $nextTargetSide; ?>"
                            onclick="return triggerAttackAnimation(event, this);">
-                            <img class="move-btn-gif" src="<?php echo htmlspecialchars($specialMove['gif']); ?>" alt="Attacco Speciale">
+                            <img class="move-btn-gif" src="<?php echo htmlspecialchars($physicalMove['gif']); ?>" alt="Attacco Fisico">
                             <span class="move-btn-meta">
-                                <span class="move-btn-title">Attacco Speciale · <?php echo htmlspecialchars($specialMove['name']); ?></span>
-                                <span class="move-btn-sub"><?php echo htmlspecialchars($nextAttackerName); ?> · -<?php echo $specialCost; ?>% Energia ⚡</span>
+                                <span class="move-btn-title">Attacco Fisico · <?php echo htmlspecialchars($physicalMove['name']); ?></span>
+                                <span class="move-btn-sub"><?php echo htmlspecialchars($nextAttackerName); ?> · +<?php echo $physicalGain; ?>% Energia ⚡</span>
                             </span>
                         </a>
-                    <?php else: ?>
-                        <div class="move-btn move-btn-disabled" aria-disabled="true">
-                            <img class="move-btn-gif" src="<?php echo htmlspecialchars($specialMove['gif']); ?>" alt="Attacco Speciale Bloccato">
-                            <span class="move-btn-meta">
-                                <span class="move-btn-title">🔒 <?php echo htmlspecialchars($specialMove['name']); ?></span>
-                                <span class="move-btn-sub">Serve <?php echo $specialCost; ?>% Energia (hai <?php echo (int) $currentEnergy; ?>%)</span>
-                            </span>
-                        </div>
-                    <?php endif; ?>
-                </div>
+
+                        <?php if ($canUseSpecial): ?>
+                            <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) $battle['id']; ?>&action=attack&move_type=special"
+                               class="move-btn move-btn-special"
+                               data-gif="<?php echo htmlspecialchars($specialMove['gif']); ?>"
+                               data-target="<?php echo $nextTargetSide; ?>"
+                               onclick="return triggerAttackAnimation(event, this);">
+                                <img class="move-btn-gif" src="<?php echo htmlspecialchars($specialMove['gif']); ?>" alt="Attacco Speciale">
+                                <span class="move-btn-meta">
+                                    <span class="move-btn-title">Attacco Speciale · <?php echo htmlspecialchars($specialMove['name']); ?></span>
+                                    <span class="move-btn-sub"><?php echo htmlspecialchars($nextAttackerName); ?> · -<?php echo $specialCost; ?>% Energia ⚡</span>
+                                </span>
+                            </a>
+                        <?php else: ?>
+                            <div class="move-btn move-btn-disabled" aria-disabled="true">
+                                <img class="move-btn-gif" src="<?php echo htmlspecialchars($specialMove['gif']); ?>" alt="Attacco Speciale Bloccato">
+                                <span class="move-btn-meta">
+                                    <span class="move-btn-title">🔒 <?php echo htmlspecialchars($specialMove['name']); ?></span>
+                                    <span class="move-btn-sub">Serve <?php echo $specialCost; ?>% Energia (hai <?php echo (int) $currentEnergy; ?>%)</span>
+                                </span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Diario di Battaglia -->
                 <div class="arena-log-card">
@@ -237,7 +405,7 @@
                 </div>
             </div>
 
-            <!-- Colonna Destra: Storico Battaglie (Proposal 3) -->
+            <!-- Colonna Destra: Storico Battaglie -->
             <aside class="history-sidebar">
                 <h3>Storico Battaglie</h3>
                 <?php if (empty($recentBattles)): ?>
@@ -247,8 +415,8 @@
                         $rbDone = ($rb['status'] ?? '') === 'completed';
                         $rbP1Id = (int) ($rb['pokemon_challenger_id'] ?? 1);
                         $rbP2Id = (int) ($rb['pokemon_challenged_id'] ?? 4);
-                        $rbP1Name = $rb['p1_nome'] ?? ('#' . $rbP1Id);
-                        $rbP2Name = $rb['p2_nome'] ?? ('#' . $rbP2Id);
+                        $rbP1Name = $rb['p1_nome'] ?? ('Pokémon ' . $rbP1Id);
+                        $rbP2Name = $rb['p2_nome'] ?? ('Pokémon ' . $rbP2Id);
                     ?>
                         <div class="history-item">
                             <div class="history-item-top">
@@ -261,10 +429,14 @@
                                 <div class="history-thumbs">
                                     <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/<?php echo $rbP1Id; ?>.gif"
                                          onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP1Id; ?>.png';"
-                                         alt="<?php echo htmlspecialchars($rbP1Name); ?>">
+                                         alt="<?php echo htmlspecialchars($rbP1Name); ?>"
+                                         style="cursor: pointer;"
+                                         onclick="openPokemonSheet(<?php echo $rbP1Id; ?>)">
                                     <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/<?php echo $rbP2Id; ?>.gif"
                                          onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $rbP2Id; ?>.png';"
-                                         alt="<?php echo htmlspecialchars($rbP2Name); ?>">
+                                         alt="<?php echo htmlspecialchars($rbP2Name); ?>"
+                                         style="cursor: pointer;"
+                                         onclick="openPokemonSheet(<?php echo $rbP2Id; ?>)">
                                 </div>
                                 <div style="display: flex; gap: 6px; align-items: center;">
                                     <?php if ($rbDone): ?>
@@ -283,19 +455,92 @@
 
         <script>
         let attackInProgress = false;
+        const battleId = <?php echo (int) $battle['id']; ?>;
+        const currentTurn = <?php echo (int) $currentTurn; ?>;
+        const linkPrefix = '<?php echo $linkPrefix ?? "?url="; ?>';
 
         function confirmDeleteBattle(id, title) {
             if (confirm('Sei sicuro di voler eliminare il combattimento ' + title + '?')) {
-                window.location.href = '<?php echo $linkPrefix ?? "?url="; ?>battle/delete&id=' + id;
+                window.location.href = linkPrefix + 'battle/delete&id=' + id;
             }
         }
 
+        function copyInviteLink() {
+            const inp = document.getElementById('remote-invite-url-input');
+            if (!inp) return;
+            inp.select();
+            inp.setSelectionRange(0, 99999);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(inp.value).then(() => alert('Link di invito copiato! Invialo al tuo avversario.'));
+            } else {
+                document.execCommand('copy');
+                alert('Link di invito copiato!');
+            }
+        }
+
+        /* --- Effetto 3D Intro Scontro --- */
+        let introTimer = null;
+        window.play3DIntro = function() {
+            const overlay = document.getElementById('battle-3d-intro');
+            if (!overlay) return;
+            overlay.classList.remove('is-playing');
+            overlay.style.display = 'flex';
+            void overlay.offsetWidth;
+            overlay.classList.add('is-playing');
+            if (introTimer) clearTimeout(introTimer);
+            introTimer = setTimeout(() => {
+                close3DIntro();
+            }, 3400);
+        };
+
+        window.close3DIntro = function() {
+            const overlay = document.getElementById('battle-3d-intro');
+            if (!overlay) return;
+            if (introTimer) clearTimeout(introTimer);
+            overlay.classList.add('is-closing');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                overlay.classList.remove('is-playing', 'is-closing');
+            }, 280);
+        };
+
         window.addEventListener('load', function () {
+            // Mostra effetto 3D automatico all'inizio dello scontro (una volta per battaglia o su ?intro=1)
+            const urlParams = new URLSearchParams(window.location.search);
+            const forceIntro = urlParams.get('intro') === '1';
+            const introKey = 'poke_intro_3d_seen_' + battleId;
+            const isWaiting = <?php echo $isWaitingOpponent ? 'true' : 'false'; ?>;
+            if (!isWaiting && (forceIntro || (currentTurn <= 1 && !sessionStorage.getItem(introKey)))) {
+                sessionStorage.setItem(introKey, '1');
+                play3DIntro();
+            }
+
             document.querySelectorAll('.battle-fx-overlay.active').forEach(function (el) {
                 setTimeout(function () {
                     el.classList.remove('active');
                 }, 1200);
             });
+
+            // Turno automatico della CPU AI
+            <?php if ($isCpuTurn): ?>
+            setTimeout(function () {
+                window.location.href = linkPrefix + 'battle/play&id=' + battleId + '&action=cpu_attack';
+            }, 1050);
+            <?php endif; ?>
+
+            // Polling live per battaglie remote via email
+            <?php if ($isWaitingOpponent || $isRemoteWaitingTurn): ?>
+            const initialStatus = '<?php echo htmlspecialchars($battle['status'] ?? 'ongoing'); ?>';
+            setInterval(async function () {
+                try {
+                    const res = await fetch(linkPrefix + 'api/battle/state&id=' + battleId);
+                    const st = await res.json();
+                    if (st && (st.turn !== currentTurn || st.status !== initialStatus)) {
+                        window.location.reload();
+                    }
+                } catch (e) {}
+            }, 2500);
+            <?php endif; ?>
         });
 
         function triggerAttackAnimation(event, linkEl) {
