@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+
+    <!-- PWA & Mobile Web App Settings -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PokéChallenge">
+    <meta name="application-name" content="PokéChallenge">
+    <meta name="theme-color" content="#141b2d">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="description" content="PokéChallenge Arena — Web App 24/7 con 1.025 Pokémon, GIF animate, Schede Pokémon, Intro 3D, CPU AI e Sfide Online via Email.">
+
+    <title>PokéChallenge — Pokédex Arena</title>
+
+    <!-- Web App Manifest & Icons -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./assets/img/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/img/icon-192.png">
+    <link rel="apple-touch-icon" href="./assets/img/icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=56">
+</head>
+<body>
+    <div class="pokedex-frame">
+        <div class="pokedex-shell">
+            <!-- PWA Mobile Install Banner (solo mobile/tablet se non installata) -->
+            <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;" role="banner">
+                <div class="pwa-install-content">
+                    <img src="./assets/img/icon-192.png" alt="PokéChallenge Icon" class="pwa-install-icon">
+                    <div class="pwa-install-text">
+                        <strong>Installa PokéChallenge</strong>
+                        <span>App 24/7 a schermo intero senza barre</span>
+                    </div>
+                </div>
+                <div class="pwa-install-actions">
+                    <button type="button" id="pwa-install-btn" class="pwa-btn-install">Installa App</button>
+                    <button type="button" id="pwa-dismiss-btn" class="pwa-btn-dismiss" aria-label="Chiudi">✕</button>
+                </div>
+            </div>
+
+            <!-- Hardware Pokédex Desktop Shell (visibile solo su Desktop > 1024px) -->
+            <div class="pokedex-hardware-top" aria-hidden="true">
+                <span class="pokedex-lens"></span>
+                <div class="pokedex-leds">
+                    <span class="pokedex-led red"></span>
+                    <span class="pokedex-led yellow"></span>
+                    <span class="pokedex-led green"></span>
+                </div>
+            </div>
+            <div class="pokedex-shell-title">POKÉDEX ARENA SYSTEM</div>
+            <span class="pokedex-grip pokedex-grip-left" aria-hidden="true"></span>
+            <span class="pokedex-grip pokedex-grip-right" aria-hidden="true"></span>
+
+            <div class="pokedex-bezel">
+                <div class="pokedex-screen">
+                    <header class="studio-topbar">
+                        <a href="#dashboard" class="studio-brand" onclick="navigate('dashboard', {tab:'challenges'}); return false;">
+                            <svg class="studio-pokeball" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="16" cy="16" r="14" fill="#FFFFFF" stroke="#141B2D" stroke-width="2.5"/>
+                                <path d="M2 16C2 8.268 8.268 2 16 2C23.732 2 30 8.268 30 16H2Z" fill="#EF4444" stroke="#141B2D" stroke-width="2.5"/>
+                                <line x1="2" y1="16" x2="30" y2="16" stroke="#141B2D" stroke-width="2.5"/>
+                                <circle cx="16" cy="16" r="4.5" fill="#FFFFFF" stroke="#141B2D" stroke-width="2.5"/>
+                            </svg>
+                            <span>PokéChallenge</span>
+                        </a>
+
+                        <!-- Navigazione Desktop Pills -->
+                        <nav class="studio-nav-pills" aria-label="Navigazione principale">
+                            <a href="#dashboard" id="desk-nav-dashboard" class="studio-nav-link is-active" onclick="navigate('dashboard', {tab:'challenges'}); return false;">Dashboard</a>
+                            <a href="#challenges/create" id="desk-nav-challenges" class="studio-nav-link" onclick="navigate('challenges/create'); return false;">Crea Challenge</a>
+                            <a href="#battle/play" id="desk-nav-battle" class="studio-nav-link" onclick="navigate('battle/play'); return false;">Battaglia</a>
+                        </nav>
+
+                        <!-- Menu Utente Centrato -->
+                        <div class="user-menu" id="app-user-menu">
+                            <button type="button" class="user-menu-toggle" id="user-menu-btn" aria-expanded="false" aria-haspopup="true">
+                                <span class="user-avatar" id="header-user-avatar">M</span>
+                                <span id="header-user-name">Marco Biondi</span>
+                                <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                            <div class="user-menu-dropdown" id="user-menu-dropdown">
+                                <a href="#dashboard" class="user-menu-item" onclick="closeUserMenu(); navigate('dashboard', {tab:'challenges'}); return false;">
+                                    <span class="user-menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20a8 8 0 1 0-8-8"></path><path d="M12 12 8 10"></path><path d="M12 12V6"></path></svg></span>
+                                    Dashboard
+                                </a>
+                                <a href="#challenges/create" class="user-menu-item" onclick="closeUserMenu(); navigate('challenges/create'); return false;">
+                                    <span class="user-menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg></span>
+                                    Crea Challenge
+                                </a>
+                                <a href="#battle/create" class="user-menu-item" onclick="closeUserMenu(); navigate('battle/create'); return false;">
+                                    <span class="user-menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+                                    Nuova Battaglia
+                                </a>
+                                <a href="#user/profile" class="user-menu-item" onclick="closeUserMenu(); navigate('user/profile'); return false;">
+                                    <span class="user-menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
+                                    Il Mio Profilo
+                                </a>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Area Dinamica Applicazione -->
+                    <main class="studio-main" id="app-root">
+                        <div style="text-align: center; padding: 48px 16px; color: #64748b; font-weight: 600;">
+                            Caricamento PokéChallenge Arena...
+                        </div>
+                    </main>
+
+                    <!-- Navigazione Desktop Footer Pills -->
+                    <div class="screen-bottom-nav desktop-only-nav">
+                        <button type="button" class="screen-nav-pill" onclick="appBack()" aria-label="Torna indietro">◀ Indietro</button>
+                        <button type="button" class="screen-nav-pill" onclick="navigate('battle/play')" aria-label="Vai in arena">Arena ▶</button>
+                    </div>
+
+                    <!-- Barra Mobile Simmetrica (Home | Sfide | Lotta | Storico | Profilo) -->
+                    <nav class="mobile-app-bottom-bar" aria-label="Navigazione Mobile App">
+                        <a href="#dashboard" id="mobile-nav-home" class="mobile-tab-item is-active" onclick="navigate('dashboard', {tab:'challenges'}); return false;">
+                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                            </svg>
+                            <span class="mobile-tab-label">Home</span>
+                        </a>
+                        <a href="#challenges/create" id="mobile-nav-challenges" class="mobile-tab-item" onclick="navigate('challenges/create'); return false;">
+                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                            </svg>
+                            <span class="mobile-tab-label">Sfide</span>
+                        </a>
+                        <a href="#battle/play" id="mobile-nav-battle" class="mobile-tab-item mobile-tab-battle" onclick="navigate('battle/play'); return false;">
+                            <div class="mobile-tab-battle-icon-wrap">
+                                <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                </svg>
+                            </div>
+                            <span class="mobile-tab-label">Lotta</span>
+                        </a>
+                        <a href="#storico" id="mobile-nav-history" class="mobile-tab-item" onclick="navigate('dashboard', {tab:'battles'}); return false;">
+                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+                            </svg>
+                            <span class="mobile-tab-label">Storico</span>
+                        </a>
+                        <a href="#user/profile" id="mobile-nav-profile" class="mobile-tab-item" onclick="navigate('user/profile'); return false;">
+                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span class="mobile-tab-label">Profilo</span>
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Scheda Personale Pokémon -->
+    <div id="pokemon-sheet-modal" class="poke-sheet-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="poke-sheet-title">
+        <div class="poke-sheet-dialog">
+            <button type="button" class="poke-sheet-close" onclick="closePokemonSheet()" aria-label="Chiudi scheda">✕</button>
+            <div id="poke-sheet-body" class="poke-sheet-body">
+                <div class="poke-sheet-loading">Caricamento scheda Pokémon...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay Intro 3D Card Rotanti + VS Centrale -->
+    <div id="battle-3d-intro" class="battle-3d-overlay" style="display: none;" role="dialog" aria-label="Introduzione 3D Battaglia">
+        <div class="battle-3d-stage" id="battle-3d-stage"></div>
+        <button type="button" id="battle-3d-start-btn" class="battle-3d-start-btn" onclick="close3DIntro()">⚔️ Inizia Scontro!</button>
+    </div>
+
+    <!-- PeerJS per Multiplayer Online Remoto 24/7 via Email -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="./assets/js/app.js?v=1"></script>
+</body>
+</html>
