@@ -134,7 +134,7 @@
                 </div>
             </div>
 
-            <button type="button" class="battle-3d-start-btn" onclick="close3DIntro()">⚔️ Inizia Scontro!</button>
+            <button type="button" id="battle-3d-start-btn" class="battle-3d-start-btn" onclick="close3DIntro()">⚔️ Inizia Scontro!</button>
         </div>
         <?php endif; ?>
 

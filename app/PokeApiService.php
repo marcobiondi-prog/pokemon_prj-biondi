@@ -45,7 +45,7 @@ class PokeApiService
         $ctx = stream_context_create([
             'http' => [
                 'method'  => 'GET',
-                'timeout' => 8,
+                'timeout' => 3,
                 'header'  => "User-Agent: PokeChallengeApp/2.0\r\nAccept: application/json\r\n",
             ],
         ]);

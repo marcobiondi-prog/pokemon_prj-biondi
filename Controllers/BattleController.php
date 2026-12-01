@@ -89,13 +89,6 @@ class BattleController
             'status'         => ($mode === 'remote') ? 'waiting' : 'ongoing',
         ];
 
-        if ($mode === 'remote' && $opponentEmail !== '' && function_exists('mail')) {
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-            $joinLink = "{$scheme}://{$host}/pokemon/lan_challenge-/public/?url=battle/join&token={$inviteToken}&id={$battleId}";
-            @mail($opponentEmail, '⚔️ Invito Battaglia PokéChallenge', "Collegati al server per combattere:\n{$joinLink}");
-        }
-
         unset($_SESSION['battle_state'][$battleId]);
 
         header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId . '&intro=1');

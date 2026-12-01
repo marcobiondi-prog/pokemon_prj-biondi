@@ -229,7 +229,26 @@
         setupPokemonPicker('pokemon_search_opponent', 'pokemon_list_opponent', 'pokemon_challenged_id', 'preview_opponent');
 
         document.getElementById('battleCreateForm').addEventListener('submit', function (e) {
-            if (!document.getElementById('pokemon_challenger_id').value) {
+            const p1Hidden = document.getElementById('pokemon_challenger_id');
+            const p1Input = document.getElementById('pokemon_search_battle');
+            const p2Hidden = document.getElementById('pokemon_challenged_id');
+            const p2Input = document.getElementById('pokemon_search_opponent');
+
+            // Auto-risolve il nome digitato se l'utente preme subito "Inizia Scontro" senza cliccare il dropdown
+            if (!p1Hidden.value && p1Input.value.trim()) {
+                const q = p1Input.value.trim().toLowerCase();
+                const exact = worldPokemons.find(p => p.name.toLowerCase() === q)
+                           || worldPokemons.find(p => p.name.toLowerCase().includes(q));
+                if (exact) p1Hidden.value = exact.id;
+            }
+            if (!p2Hidden.value && p2Input && p2Input.value.trim()) {
+                const q2 = p2Input.value.trim().toLowerCase();
+                const exact2 = worldPokemons.find(p => p.name.toLowerCase() === q2)
+                            || worldPokemons.find(p => p.name.toLowerCase().includes(q2));
+                if (exact2) p2Hidden.value = exact2.id;
+            }
+
+            if (!p1Hidden.value) {
                 e.preventDefault();
                 alert('Scrivi e seleziona il tuo Pokémon prima di iniziare!');
                 return;
@@ -239,7 +258,13 @@
                 if (!email || !email.includes('@')) {
                     e.preventDefault();
                     alert('Inserisci un indirizzo email valido per invitare il tuo avversario!');
+                    return;
                 }
+            }
+            const btn = document.getElementById('battleSubmitBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳ Avvio scontro...';
             }
         });
 
