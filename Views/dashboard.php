@@ -312,6 +312,8 @@
         const btnChallenges = document.getElementById('tab-btn-challenges');
         const btnBattles = document.getElementById('tab-btn-battles');
         const btnAll = document.getElementById('tab-btn-all');
+        const mobHome = document.getElementById('mobile-nav-home');
+        const mobHistory = document.getElementById('mobile-nav-history');
 
         [btnChallenges, btnBattles, btnAll].forEach(function (b) {
             if (b) b.classList.remove('is-active');
@@ -322,16 +324,22 @@
             if (pBattles) pBattles.style.display = 'none';
             if (grid) grid.style.gridTemplateColumns = '1fr';
             if (btnChallenges) btnChallenges.classList.add('is-active');
+            if (mobHome) mobHome.classList.add('is-active');
+            if (mobHistory) mobHistory.classList.remove('is-active');
         } else if (tab === 'battles') {
             if (pChallenges) pChallenges.style.display = 'none';
             if (pBattles) pBattles.style.display = 'block';
             if (grid) grid.style.gridTemplateColumns = '1fr';
             if (btnBattles) btnBattles.classList.add('is-active');
+            if (mobHome) mobHome.classList.remove('is-active');
+            if (mobHistory) mobHistory.classList.add('is-active');
         } else {
             if (pChallenges) pChallenges.style.display = 'block';
             if (pBattles) pBattles.style.display = 'block';
             if (grid) grid.style.gridTemplateColumns = '';
             if (btnAll) btnAll.classList.add('is-active');
+            if (mobHome) mobHome.classList.add('is-active');
+            if (mobHistory) mobHistory.classList.remove('is-active');
         }
     }
 

@@ -1907,11 +1907,257 @@ h3 {
         padding: 4px;
         gap: 4px;
         margin-bottom: 16px;
+        overflow: hidden;
     }
 
     .dash-switcher-btn {
-        padding: 8px 8px;
-        font-size: 11.5px;
-        gap: 5px;
+        padding: 8px 6px;
+        font-size: 11px;
+        gap: 4px;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .dash-switcher-btn .studio-count-badge {
+        font-size: 10px;
+        padding: 1px 6px;
+        min-width: 18px;
     }
 }
+
+/* ==========================================================================
+   Mobile Web App (PWA) & Native App-Like Navigation (Solo Mobile & Tablet)
+   Desktop (> 1024px) mantiene 100% la scocca Pokédex originale!
+   ========================================================================== */
+
+/* PWA Install Banner */
+.pwa-install-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 999;
+}
+
+@media (min-width: 1025px) {
+    .pwa-install-banner,
+    .mobile-app-bottom-bar {
+        display: none !important;
+    }
+}
+
+.pwa-install-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.pwa-install-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.pwa-install-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.pwa-install-text strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.2;
+}
+
+.pwa-install-text span {
+    font-size: 11px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pwa-install-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.pwa-btn-install {
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.pwa-btn-install:active {
+    transform: scale(0.95);
+    background: #0284c7;
+}
+
+.pwa-btn-dismiss {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 16px;
+    padding: 4px 6px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+/* Native Mobile App Bottom Navigation Bar */
+.mobile-app-bottom-bar {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.35);
+}
+
+.mobile-tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #94a3b8;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    padding: 6px 4px;
+    border-radius: 12px;
+    transition: all 0.18s ease;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-tab-icon {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2;
+    transition: transform 0.18s ease, stroke 0.18s ease;
+}
+
+.mobile-tab-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.mobile-tab-item:active {
+    transform: scale(0.92);
+}
+
+.mobile-tab-item.is-active {
+    color: #38bdf8;
+}
+
+.mobile-tab-item.is-active .mobile-tab-icon {
+    stroke: #38bdf8;
+    transform: translateY(-1px);
+}
+
+/* Center Action Button Highlight: Lotta */
+.mobile-tab-battle .mobile-tab-battle-icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(239, 68, 68, 0.5);
+    margin-top: -14px;
+    margin-bottom: -1px;
+    border: 2.5px solid #0f172a;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mobile-tab-battle .mobile-tab-battle-icon-wrap .mobile-tab-icon {
+    width: 20px;
+    height: 20px;
+    stroke: #ffffff;
+}
+
+.mobile-tab-battle.is-active .mobile-tab-battle-icon-wrap {
+    transform: scale(1.08) translateY(-2px);
+    box-shadow: 0 4px 18px rgba(239, 68, 68, 0.7);
+    border-color: #38bdf8;
+}
+
+.mobile-tab-battle.is-active .mobile-tab-label {
+    color: #ef4444;
+    font-weight: 700;
+}
+
+/* Mobile & Tablet Web App Mode (<= 1024px) */
+@media (max-width: 1024px) {
+    .desktop-only-nav {
+        display: none !important;
+    }
+
+    .mobile-app-bottom-bar {
+        display: flex !important;
+    }
+
+    .studio-main {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .studio-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 1px 10px rgba(0, 0, 0, 0.05);
+    }
+}
+
+/* Mobile Compact Header (<= 640px) */
+@media (max-width: 640px) {
+    .studio-nav-pills {
+        display: none !important;
+    }
+
+    .studio-topbar {
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 14px;
+    }
+
+    .user-menu {
+        margin-left: auto;
+    }
+}
+

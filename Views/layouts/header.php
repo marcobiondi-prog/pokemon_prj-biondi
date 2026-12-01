@@ -1,25 +1,61 @@
 <?php
 $navUser = function_exists('getCurrentUser') ? getCurrentUser() : null;
 $currentUrl = $_GET['url'] ?? '';
+$currentTab = $_GET['tab'] ?? 'challenges';
 $isSubdir = str_contains($_SERVER['REQUEST_URI'] ?? '', '/pokemon/lan_challenge-/public');
 $linkPrefix = $isSubdir ? '/pokemon/lan_challenge-/public/?url=' : '?url=';
 $homeUrl = $isSubdir ? '/pokemon/lan_challenge-/public/' : './?url=dashboard';
+$manifestUrl = $isSubdir ? '/pokemon/lan_challenge-/manifest.json' : './manifest.json';
+$swUrl = $isSubdir ? '/pokemon/lan_challenge-/sw.js' : './sw.js';
+$assetPrefix = $isSubdir ? '/pokemon/lan_challenge-/' : './';
 ?>
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+
+    <!-- PWA & Mobile Web App Settings -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PokéChallenge">
+    <meta name="application-name" content="PokéChallenge">
+    <meta name="theme-color" content="#141b2d">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="description" content="PokéChallenge Arena - Web App per sfide e battaglie Pokémon.">
+
     <title><?php echo htmlspecialchars($title ?? 'PokéChallenge — Pokédex Arena'); ?></title>
+
+    <!-- Web App Manifest & Icons -->
+    <link rel="manifest" href="<?php echo $manifestUrl; ?>">
+    <link rel="icon" type="image/svg+xml" href="<?php echo $assetPrefix; ?>assets/img/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="<?php echo $assetPrefix; ?>assets/img/icon-192.png">
+    <link rel="apple-touch-icon" href="<?php echo $assetPrefix; ?>assets/img/icon-192.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=48">
+    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=53">
 </head>
 <body>
     <div class="pokedex-frame">
         <div class="pokedex-shell">
+            <!-- PWA Mobile Install Banner (visibile solo su mobile/tablet) -->
+            <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;" role="banner">
+                <div class="pwa-install-content">
+                    <img src="<?php echo $assetPrefix; ?>assets/img/icon-192.png" alt="PokéChallenge App Icon" class="pwa-install-icon">
+                    <div class="pwa-install-text">
+                        <strong>Installa PokéChallenge</strong>
+                        <span>Usa l'app a schermo intero senza barre</span>
+                    </div>
+                </div>
+                <div class="pwa-install-actions">
+                    <button type="button" id="pwa-install-btn" class="pwa-btn-install">Installa App</button>
+                    <button type="button" id="pwa-dismiss-btn" class="pwa-btn-dismiss" aria-label="Chiudi avviso">✕</button>
+                </div>
+            </div>
             <!-- Hardware Top-Left Lens & 3 LEDs + Centered Title (Proposal 1) -->
             <div class="pokedex-hardware-top" aria-hidden="true">
                 <span class="pokedex-lens"></span>

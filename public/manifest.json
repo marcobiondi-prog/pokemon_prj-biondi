@@ -1,0 +1,79 @@
+{
+  "name": "PokéChallenge Arena",
+  "short_name": "PokéChallenge",
+  "description": "Web app di battaglie e sfide Pokémon multiplayer con statistiche e animazioni.",
+  "start_url": "./?url=dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#141b2d",
+  "background_color": "#0c101c",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuova Battaglia",
+      "short_name": "Lotta",
+      "description": "Entra subito nell'Arena Pokémon",
+      "url": "./?url=battle/play",
+      "icons": [
+        {
+          "src": "assets/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Storico Battaglie",
+      "short_name": "Storico",
+      "description": "Consulta lo storico dei combattimenti",
+      "url": "./?url=dashboard&tab=battles",
+      "icons": [
+        {
+          "src": "assets/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Crea Sfida",
+      "short_name": "Sfida",
+      "description": "Lancia una nuova sfida ad altri allenatori",
+      "url": "./?url=challenges/create",
+      "icons": [
+        {
+          "src": "assets/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
