@@ -14,12 +14,12 @@
     --dex-metal-mid: #9aa0a9;
     --dex-metal-lo: #5a6069;
 
-    /* Inner Studio UI Colors (Warm Cream Screen from Reference + Proposal 3) */
-    --ui-bg: #faf7ee;
+    /* Inner Studio UI Colors (Clean Sky Arena Palette) */
+    --ui-bg: #eef5fc;
     --ui-surface: #ffffff;
-    --ui-border: #e8e2d5;
-    --ui-text: #1c1917;
-    --ui-muted: #6b6560;
+    --ui-border: #d8e5f2;
+    --ui-text: #0f172a;
+    --ui-muted: #526277;
 
     /* Elemental & Accent Colors */
     --fire-start: #ffab8c;
@@ -3217,6 +3217,74 @@ html, body {
     color: #64748b;
     font-weight: 500;
 }
+
+/* ==========================================================================
+   Sfondo Tematico Pokémon Arena in Trasparenza (sostituisce sfondo crema)
+   ========================================================================== */
+.pokedex-screen {
+    background-color: #edf4fb !important;
+    background-image:
+        linear-gradient(180deg, rgba(244, 249, 255, 0.62) 0%, rgba(235, 245, 255, 0.46) 52%, rgba(226, 242, 255, 0.58) 100%),
+        url('../img/arena-bg.jpg') !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+}
+
+@media (max-width: 1440px) {
+    html,
+    body,
+    .pokedex-frame,
+    .pokedex-shell,
+    .pokedex-bezel {
+        background-color: #edf4fb !important;
+    }
+
+    .pokedex-screen {
+        background-attachment: fixed !important;
+    }
+}
+
+.studio-main {
+    background: transparent !important;
+}
+
+.studio-panel,
+.challenge-form,
+.history-sidebar,
+.arena-log-card,
+.dash-section-switcher {
+    background: rgba(255, 255, 255, 0.86) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(148, 184, 218, 0.42) !important;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08) !important;
+}
+
+.challenge-form {
+    padding: 20px !important;
+    border-radius: 22px !important;
+}
+
+.dex-row {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-color: rgba(148, 184, 218, 0.35) !important;
+}
+
+.studio-topbar {
+    background: rgba(255, 255, 255, 0.90) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(148, 184, 218, 0.35) !important;
+}
+
+.screen-bottom-nav {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(148, 184, 218, 0.35) !important;
+}
+
 
 
 
