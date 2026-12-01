@@ -3224,10 +3224,10 @@ html, body {
 .pokedex-screen {
     background-color: #edf4fb !important;
     background-image:
-        linear-gradient(180deg, rgba(244, 249, 255, 0.50) 0%, rgba(235, 245, 255, 0.34) 52%, rgba(226, 242, 255, 0.44) 100%),
-        url('../img/arena-bg.jpg') !important;
+        linear-gradient(180deg, rgba(244, 249, 255, 0.44) 0%, rgba(235, 245, 255, 0.28) 55%, rgba(226, 242, 255, 0.34) 100%),
+        url('../img/arena-bg.jpg?v=4') !important;
     background-size: cover !important;
-    background-position: center 62% !important;
+    background-position: center 58% !important;
     background-repeat: no-repeat !important;
 }
 
@@ -3242,6 +3242,7 @@ html, body {
 
     .pokedex-screen {
         background-attachment: fixed !important;
+        background-position: center 72% !important;
     }
 }
 
@@ -3254,10 +3255,10 @@ html, body {
 .history-sidebar,
 .arena-log-card,
 .dash-section-switcher {
-    background: rgba(255, 255, 255, 0.86) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1.5px solid rgba(148, 184, 218, 0.42) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(148, 184, 218, 0.45) !important;
     box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08) !important;
 }
 
@@ -3267,8 +3268,8 @@ html, body {
 }
 
 .dex-row {
-    background: rgba(255, 255, 255, 0.88) !important;
-    border-color: rgba(148, 184, 218, 0.35) !important;
+    background: rgba(255, 255, 255, 0.82) !important;
+    border-color: rgba(148, 184, 218, 0.38) !important;
 }
 
 .studio-topbar {
