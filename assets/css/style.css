@@ -3351,10 +3351,12 @@ html, body {
     border-color: rgba(148, 184, 218, 0.38) !important;
 }
 
-/* Top bar con bottom shadow centrale sfumata lungo i bordi */
+/* Top bar con bottom shadow centrale sfumata lungo i bordi + auto-hide allo scroll */
 .studio-topbar {
-    position: sticky;
+    position: absolute !important;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 900;
     overflow: visible !important;
     border-radius: 16px 16px 0 0;
@@ -3363,11 +3365,27 @@ html, body {
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(148, 184, 218, 0.42) !important;
     box-shadow: 0 2px 5px -2px rgba(15, 23, 42, 0.12) !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease !important;
+    will-change: transform, opacity;
+}
+
+.studio-topbar.is-hidden-on-scroll {
+    transform: translate3d(0, calc(-100% - 28px), 0) !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.studio-main {
+    padding-top: calc(var(--topbar-h, 66px) + 16px) !important;
 }
 
 @media (max-width: 1440px) {
     .studio-topbar {
         border-radius: 0 !important;
+    }
+
+    .studio-main {
+        padding-top: calc(var(--topbar-h, 58px) + 14px) !important;
     }
 }
 
@@ -3415,6 +3433,7 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .studio-topbar,
     .mobile-app-bottom-bar {
         transition: opacity 0.15s ease !important;
     }

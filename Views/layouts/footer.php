@@ -306,11 +306,26 @@
     (function() {
         const screen = document.querySelector('.pokedex-screen');
         const main = document.querySelector('.studio-main');
+        const topBar = document.querySelector('.studio-topbar');
         const bottomBar = document.querySelector('.mobile-app-bottom-bar');
         if (!screen) return;
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let rafId = null;
         let lastScrollTop = 0;
+
+        function syncTopBarHeight() {
+            if (topBar && topBar.offsetHeight > 0) {
+                screen.style.setProperty('--topbar-h', topBar.offsetHeight + 'px');
+            }
+        }
+
+        function setBarsHidden(hidden) {
+            if (bottomBar) bottomBar.classList.toggle('is-hidden-on-scroll', hidden);
+            if (topBar) {
+                const menuOpen = !!topBar.querySelector('.user-menu.open');
+                topBar.classList.toggle('is-hidden-on-scroll', hidden && !menuOpen);
+            }
+        }
 
         function updateOnScroll() {
             rafId = null;
@@ -323,16 +338,14 @@
 
             screen.classList.toggle('is-scrolled', scrollTop > 4);
 
-            // Auto-hide bottom bar allo scroll verso il basso, ricompare allo scroll verso l'alto
-            if (bottomBar) {
-                const delta = scrollTop - lastScrollTop;
-                if (maxScroll <= 20 || scrollTop <= 24) {
-                    bottomBar.classList.remove('is-hidden-on-scroll');
-                } else if (delta > 8 && scrollTop > 36) {
-                    bottomBar.classList.add('is-hidden-on-scroll');
-                } else if (delta < -6) {
-                    bottomBar.classList.remove('is-hidden-on-scroll');
-                }
+            // Auto-hide top bar (verso l'alto) e bottom bar (verso il basso) quando si scorre il contenuto
+            const delta = scrollTop - lastScrollTop;
+            if (maxScroll <= 20 || scrollTop <= 24) {
+                setBarsHidden(false);
+            } else if (delta > 8 && scrollTop > 36) {
+                setBarsHidden(true);
+            } else if (delta < -6) {
+                setBarsHidden(false);
             }
             lastScrollTop = scrollTop;
 
@@ -350,9 +363,10 @@
             if (!rafId) rafId = requestAnimationFrame(updateOnScroll);
         }
 
+        syncTopBarHeight();
         if (main) main.addEventListener('scroll', scheduleUpdate, { passive: true });
         window.addEventListener('scroll', scheduleUpdate, { passive: true });
-        window.addEventListener('resize', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', () => { syncTopBarHeight(); scheduleUpdate(); }, { passive: true });
         updateOnScroll();
     })();
     </script>
