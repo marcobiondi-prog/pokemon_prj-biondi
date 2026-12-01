@@ -130,7 +130,7 @@ echo "\n=== RISULTATO FINALE ===\n";
 if ($loginSuccess) {
     echo "✅ LOGIN RIUSCITO!\n";
     echo "Session user_id: " . ($_SESSION['user_id'] ?? 'MANCANTE') . "\n";
-    echo "Redirect a: /pokemon/lan_challenge-/public/\n";
+    echo "Redirect a: /pokemon/public/\n";
 } else {
     echo "❌ LOGIN FALLITO\n";
 }
@@ -142,7 +142,7 @@ echo "</pre>";
 
 <h3>Testa il Login Reale</h3>
 <p>Clicca il link sottostante per testare il vero login:</p>
-<a href="/pokemon/lan_challenge-/public/?url=login" style="display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 3px; margin: 10px 0;">
+<a href="/pokemon/public/?url=login" style="display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 3px; margin: 10px 0;">
     👉 Vai al Login Form
 </a>
 

@@ -16,7 +16,7 @@
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="/pokemon/lan_challenge-/public/?url=forgot-password" class="form">
+                <form method="POST" action="/pokemon/public/?url=forgot-password" class="form">
                     <div class="form-group">
                         <label for="email">Email</label>
                         <input type="email" id="email" name="email" required class="form-control" placeholder="Inserisci la tua email">
@@ -26,7 +26,7 @@
                 </form>
 
                 <p style="text-align: center; margin-top: 20px;">
-                    Ti ricordi la password? <a href="/pokemon/lan_challenge-/public/?url=login">Accedi</a>
+                    Ti ricordi la password? <a href="/pokemon/public/?url=login">Accedi</a>
                 </p>
             </div>
         </div>

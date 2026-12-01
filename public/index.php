@@ -25,6 +25,9 @@ $router->add('GET', 'logout', 'AuthController@logout');
 
 // Rotte Login Social
 $router->add('GET', 'auth/google', 'AuthController@loginWithGoogle');
+$router->add('POST', 'auth/google', 'AuthController@handleGoogleAccount');
+$router->add('GET', 'auth/google/callback', 'AuthController@googleCallback');
+$router->add('POST', 'auth/google/token', 'AuthController@googleOneTapCallback');
 $router->add('GET', 'auth/github', 'AuthController@loginWithGithub');
 
 // Rotte Password Reset

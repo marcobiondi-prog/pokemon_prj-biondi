@@ -1,7 +1,7 @@
 <?php
-$isSubdir = str_contains($_SERVER['REQUEST_URI'] ?? '', '/pokemon/lan_challenge-/public');
-$linkPrefix = $linkPrefix ?? ($isSubdir ? '/pokemon/lan_challenge-/public/?url=' : '?url=');
-$homeUrl = $homeUrl ?? ($isSubdir ? '/pokemon/lan_challenge-/public/' : './?url=dashboard');
+$isSubdir = str_contains($_SERVER['REQUEST_URI'] ?? '', '/pokemon/public');
+$linkPrefix = $linkPrefix ?? ($isSubdir ? '/pokemon/public/?url=' : '?url=');
+$homeUrl = $homeUrl ?? ($isSubdir ? '/pokemon/public/' : './?url=dashboard');
 ?>
 <div class="user-menu">
     <button type="button" class="user-menu-toggle" aria-expanded="false" aria-haspopup="true">

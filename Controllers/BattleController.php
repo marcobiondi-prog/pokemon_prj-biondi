@@ -29,7 +29,7 @@ class BattleController
     public function create(): void
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -44,7 +44,7 @@ class BattleController
     public function store(): void
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -59,7 +59,7 @@ class BattleController
 
         if (!$challengerId || !$pokemonChallengerId) {
             $_SESSION['error'] = 'Seleziona il tuo Pokémon prima di iniziare!';
-            header('Location: /pokemon/lan_challenge-/public/?url=battle/create');
+            header('Location: /pokemon/public/?url=battle/create');
             exit;
         }
 
@@ -91,7 +91,7 @@ class BattleController
 
         unset($_SESSION['battle_state'][$battleId]);
 
-        header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId . '&intro=1');
+        header('Location: /pokemon/public/?url=battle/play&id=' . $battleId . '&intro=1');
         exit;
     }
 
@@ -99,7 +99,7 @@ class BattleController
     public function play(): void
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -116,22 +116,22 @@ class BattleController
                 }
             }
             if ($activeBattle) {
-                header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . (int) $activeBattle['id']);
+                header('Location: /pokemon/public/?url=battle/play&id=' . (int) $activeBattle['id']);
                 exit;
             }
-            header('Location: /pokemon/lan_challenge-/public/?url=battle/create');
+            header('Location: /pokemon/public/?url=battle/create');
             exit;
         }
 
         $battle = $this->battleModel->getBattle($battleId);
 
         if (!$battle) {
-            header('Location: /pokemon/lan_challenge-/public/?url=battle/create');
+            header('Location: /pokemon/public/?url=battle/create');
             exit;
         }
 
         if ($battle['status'] === 'completed') {
-            header('Location: /pokemon/lan_challenge-/public/?url=battle/result&id=' . $battleId);
+            header('Location: /pokemon/public/?url=battle/result&id=' . $battleId);
             exit;
         }
 
@@ -140,7 +140,7 @@ class BattleController
 
         if (!$p1 || !$p2) {
             $_SESSION['error'] = 'Pokémon della battaglia non trovati';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
 
@@ -191,7 +191,7 @@ class BattleController
             // Validate Special Attack energy cost
             if ($moveType === 'special' && $state[$energyKey] < self::SPECIAL_ENERGY_COST) {
                 $_SESSION['error'] = "{$attacker['nome']} non ha abbastanza energia ({$state[$energyKey]}% / " . self::SPECIAL_ENERGY_COST . "%). Usa un Attacco Fisico per ricaricare!";
-                header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId);
+                header('Location: /pokemon/public/?url=battle/play&id=' . $battleId);
                 exit;
             }
 
@@ -243,11 +243,11 @@ class BattleController
             if ($remainingHp <= 0) {
                 $state['log'][] = "{$defender['nome']} è esausto! {$attacker['nome']} vince la battaglia!";
                 $this->battleModel->completeBattle($battleId, (int) $attacker['id'], (int) $defender['id']);
-                header('Location: /pokemon/lan_challenge-/public/?url=battle/result&id=' . $battleId);
+                header('Location: /pokemon/public/?url=battle/result&id=' . $battleId);
                 exit;
             }
 
-            header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . $battleId);
+            header('Location: /pokemon/public/?url=battle/play&id=' . $battleId);
             exit;
         }
 
@@ -278,7 +278,7 @@ class BattleController
     public function result(): void
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -288,7 +288,7 @@ class BattleController
 
         if (!$battle) {
             $_SESSION['error'] = 'Battaglia non trovata';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
 
@@ -388,7 +388,7 @@ class BattleController
     public function delete(): void
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -400,7 +400,7 @@ class BattleController
             $_SESSION['error'] = 'ID combattimento non valido';
         }
 
-        header('Location: /pokemon/lan_challenge-/public/?url=dashboard');
+        header('Location: /pokemon/public/?url=dashboard');
         exit;
     }
 
@@ -412,7 +412,7 @@ class BattleController
         $battle = $battleId > 0 ? $this->battleModel->getBattle($battleId) : null;
         if (!$battle) {
             $_SESSION['error'] = 'Invito non trovato.';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
         $challengerPokemon = $this->battleModel->getPokemonById((int) $battle['pokemon_challenger_id']);

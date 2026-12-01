@@ -282,7 +282,7 @@ class PokeApiService
      */
     public static function getMoveForType(string $tipoPrimario, string $moveType): array
     {
-        $base = '/pokemon/lan_challenge-/assets/img/attacks/';
+        $base = '/pokemon/assets/img/attacks/';
         $t = strtolower(trim($tipoPrimario));
 
         if ($moveType === 'physical') {

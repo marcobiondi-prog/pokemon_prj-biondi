@@ -2,7 +2,7 @@
   "name": "PokéChallenge Arena",
   "short_name": "PokéChallenge",
   "description": "Web app di battaglie e sfide Pokémon multiplayer con statistiche e animazioni.",
-  "start_url": "./?url=dashboard",
+  "start_url": "./public/?url=dashboard",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -43,7 +43,7 @@
       "name": "Nuova Battaglia",
       "short_name": "Lotta",
       "description": "Entra subito nell'Arena Pokémon",
-      "url": "./?url=battle/play",
+      "url": "./public/?url=battle/create",
       "icons": [
         {
           "src": "assets/img/icon-192.png",
@@ -55,7 +55,7 @@
       "name": "Storico Battaglie",
       "short_name": "Storico",
       "description": "Consulta lo storico dei combattimenti",
-      "url": "./?url=dashboard&tab=battles",
+      "url": "./public/?url=dashboard&tab=battles",
       "icons": [
         {
           "src": "assets/img/icon-192.png",
@@ -67,7 +67,7 @@
       "name": "Crea Sfida",
       "short_name": "Sfida",
       "description": "Lancia una nuova sfida ad altri allenatori",
-      "url": "./?url=challenges/create",
+      "url": "./public/?url=challenges/create",
       "icons": [
         {
           "src": "assets/img/icon-192.png",

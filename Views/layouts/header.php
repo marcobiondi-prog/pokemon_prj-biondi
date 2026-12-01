@@ -2,12 +2,12 @@
 $navUser = function_exists('getCurrentUser') ? getCurrentUser() : null;
 $currentUrl = $_GET['url'] ?? '';
 $currentTab = $_GET['tab'] ?? 'challenges';
-$isSubdir = str_contains($_SERVER['REQUEST_URI'] ?? '', '/pokemon/lan_challenge-/public');
-$linkPrefix = $isSubdir ? '/pokemon/lan_challenge-/public/?url=' : '?url=';
-$homeUrl = $isSubdir ? '/pokemon/lan_challenge-/public/' : './?url=dashboard';
-$manifestUrl = $isSubdir ? '/pokemon/lan_challenge-/manifest.json' : './manifest.json';
-$swUrl = $isSubdir ? '/pokemon/lan_challenge-/sw.js' : './sw.js';
-$assetPrefix = $isSubdir ? '/pokemon/lan_challenge-/' : './';
+$isSubdir = str_contains($_SERVER['REQUEST_URI'] ?? '', '/pokemon/public');
+$linkPrefix = $isSubdir ? '/pokemon/public/?url=' : '?url=';
+$homeUrl = $isSubdir ? '/pokemon/public/' : './?url=dashboard';
+$manifestUrl = $isSubdir ? '/pokemon/manifest.json' : './manifest.json';
+$swUrl = $isSubdir ? '/pokemon/sw.js' : './sw.js';
+$assetPrefix = $isSubdir ? '/pokemon/' : './';
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -37,7 +37,7 @@ $assetPrefix = $isSubdir ? '/pokemon/lan_challenge-/' : './';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=80">
+    <link rel="stylesheet" href="/pokemon/assets/css/style.css?v=80">
 </head>
 <body>
     <div class="pokedex-frame">
@@ -86,7 +86,11 @@ $assetPrefix = $isSubdir ? '/pokemon/lan_challenge-/' : './';
 
                             <div class="user-menu">
                                 <button type="button" class="user-menu-toggle" aria-expanded="false" aria-haspopup="true">
-                                    <span class="user-avatar"><?php echo htmlspecialchars(strtoupper(substr($navUser['name'] ?? 'U', 0, 1))); ?></span>
+                                    <?php if (!empty($navUser['avatar'])): ?>
+                                        <img src="<?php echo htmlspecialchars($navUser['avatar']); ?>" alt="Avatar" referrerpolicy="no-referrer" class="user-avatar" style="object-fit: cover; padding: 0;">
+                                    <?php else: ?>
+                                        <span class="user-avatar"><?php echo htmlspecialchars(strtoupper(substr($navUser['name'] ?? 'U', 0, 1))); ?></span>
+                                    <?php endif; ?>
                                     <span><?php echo htmlspecialchars($navUser['name'] ?? 'Trainer'); ?></span>
                                     <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </button>

@@ -7,7 +7,7 @@ class UserController
     public function profile()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -67,7 +67,7 @@ class UserController
     public function changePassword()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 

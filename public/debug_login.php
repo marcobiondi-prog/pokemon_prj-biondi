@@ -38,8 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id'] = 1;
             $_SESSION['user'] = ['email' => $email, 'name' => 'Test'];
             echo "Session user_id: " . $_SESSION['user_id'] . "\n";
-            echo "Reindirizzamento a: /pokemon/lan_challenge-/public/\n";
-            // header('Location: /pokemon/lan_challenge-/public/');
+            echo "Reindirizzamento a: /pokemon/public/\n";
+            // header('Location: /pokemon/public/');
             // exit;
         } else {
             echo "\n❌ PASSWORD SBAGLIATA\n";

@@ -62,13 +62,25 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Popup Universale Pokédex (Alert & Conferme sempre DENTRO il display del Pokédex) -->
+                    <div id="pokedex-popup-modal" class="pokedex-popup-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="pokedex-popup-title">
+                        <div class="pokedex-popup-dialog">
+                            <div class="pokedex-popup-header" id="pokedex-popup-title">Avviso</div>
+                            <div class="pokedex-popup-body" id="pokedex-popup-message"></div>
+                            <div class="pokedex-popup-actions" id="pokedex-popup-actions">
+                                <button type="button" class="pokedex-popup-btn pokedex-popup-btn-cancel" id="pokedex-popup-cancel" style="display: none;">Annulla</button>
+                                <button type="button" class="pokedex-popup-btn pokedex-popup-btn-confirm" id="pokedex-popup-ok">OK</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/pokemon/lan_challenge-/assets/js/user-menu.js?v=6"></script>
+    <script src="/pokemon/assets/js/user-menu.js?v=6"></script>
 
     <!-- Scheda Personale Pokémon Logic -->
     <script>
@@ -243,8 +255,68 @@
         });
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') window.closePokemonSheet();
+            if (e.key === 'Escape') {
+                window.closePokemonSheet();
+                if (typeof window.closePokedexPopup === 'function') window.closePokedexPopup();
+            }
         });
+
+        // Popup Universale Pokédex (sempre dentro .pokedex-screen)
+        let popupConfirmCallback = null;
+
+        window.closePokedexPopup = function() {
+            const modal = document.getElementById('pokedex-popup-modal');
+            if (modal) modal.style.display = 'none';
+            popupConfirmCallback = null;
+        };
+
+        window.pokedexAlert = function(title, message) {
+            const modal = document.getElementById('pokedex-popup-modal');
+            if (!modal) { alert(message); return; }
+            document.getElementById('pokedex-popup-title').textContent = title || 'Avviso';
+            document.getElementById('pokedex-popup-message').textContent = message || '';
+            const cancelBtn = document.getElementById('pokedex-popup-cancel');
+            const okBtn = document.getElementById('pokedex-popup-ok');
+            cancelBtn.style.display = 'none';
+            okBtn.textContent = 'OK';
+            okBtn.className = 'pokedex-popup-btn pokedex-popup-btn-confirm';
+            popupConfirmCallback = null;
+            modal.style.display = 'flex';
+        };
+
+        window.pokedexConfirm = function(title, message, onConfirm, confirmLabel, isDanger) {
+            const modal = document.getElementById('pokedex-popup-modal');
+            if (!modal) {
+                if (confirm(message) && typeof onConfirm === 'function') onConfirm();
+                return;
+            }
+            document.getElementById('pokedex-popup-title').textContent = title || 'Conferma';
+            document.getElementById('pokedex-popup-message').textContent = message || '';
+            const cancelBtn = document.getElementById('pokedex-popup-cancel');
+            const okBtn = document.getElementById('pokedex-popup-ok');
+            cancelBtn.style.display = 'inline-flex';
+            okBtn.textContent = confirmLabel || 'Conferma';
+            okBtn.className = 'pokedex-popup-btn ' + (isDanger ? 'pokedex-popup-btn-danger' : 'pokedex-popup-btn-confirm');
+            popupConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+            modal.style.display = 'flex';
+        };
+
+        const popupModal = document.getElementById('pokedex-popup-modal');
+        const popupCancel = document.getElementById('pokedex-popup-cancel');
+        const popupOk = document.getElementById('pokedex-popup-ok');
+        if (popupCancel) popupCancel.addEventListener('click', window.closePokedexPopup);
+        if (popupOk) {
+            popupOk.addEventListener('click', function() {
+                const cb = popupConfirmCallback;
+                window.closePokedexPopup();
+                if (typeof cb === 'function') cb();
+            });
+        }
+        if (popupModal) {
+            popupModal.addEventListener('click', function(e) {
+                if (e.target === popupModal) window.closePokedexPopup();
+            });
+        }
     })();
     </script>
 
@@ -288,7 +360,10 @@
                         deferredPrompt = null;
                         banner.style.display = 'none';
                     } else {
-                        alert("Per installare PokéChallenge come Web App:\n\n• Desktop Chrome / Edge (Windows, Surface Pro 9, macOS): clicca l'icona di installazione nella barra degli indirizzi in alto a destra oppure apri il menu ⋮ → Salva e condividi → Installa pagina come app.\n• Android / Chrome: tocca ⋮ in alto a destra e seleziona 'Installa app' o 'Aggiungi a schermata Home'.\n• iPhone / Safari: tocca Condividi in basso e poi 'Aggiungi alla schermata Home'.");
+                        window.pokedexAlert(
+                            '📲 Installa PokéChallenge',
+                            "• Desktop Chrome / Edge (Windows, Surface Pro 9, macOS): clicca l'icona di installazione nella barra degli indirizzi oppure menu ⋮ → Salva e condividi → Installa pagina come app.\n\n• Android / Chrome: tocca ⋮ in alto a destra → 'Installa app'.\n\n• iPhone / Safari: tocca Condividi → 'Aggiungi alla schermata Home'."
+                        );
                     }
                 });
             }

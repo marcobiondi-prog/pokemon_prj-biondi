@@ -53,20 +53,20 @@ function logout(): void
 function requireLogin(): void
 {
     if (!isLoggedIn()) {
-        header('Location: /pokemon/lan_challenge-/public/?url=login');
+        header('Location: /pokemon/public/?url=login');
         exit;
     }
 }
 
 function redirectToDashboard(): void
 {
-    header('Location: /pokemon/lan_challenge-/public/');
+    header('Location: /pokemon/public/');
     exit;
 }
 
 function redirectToLogin(): void
 {
-    header('Location: /pokemon/lan_challenge-/public/?url=login');
+    header('Location: /pokemon/public/?url=login');
     exit;
 }
 
@@ -261,6 +261,17 @@ function getAllPokemons(): array
 
 function findPokemonById(int $id): ?array
 {
+    if ($id <= 0) {
+        return null;
+    }
+
+    if (class_exists('\App\PokeApiService')) {
+        $apiPokemon = \App\PokeApiService::getPokemonByIdOrName($id);
+        if (is_array($apiPokemon) && !empty($apiPokemon['id'])) {
+            return $apiPokemon;
+        }
+    }
+
     foreach (getAllPokemons() as $pokemon) {
         if ((int) $pokemon['id'] === $id) {
             return $pokemon;

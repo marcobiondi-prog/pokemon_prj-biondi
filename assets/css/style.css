@@ -3700,3 +3700,97 @@ html, body {
 
 
 
+
+
+/* ==========================================================================
+   Popup Universale Pokédex (Alert & Conferme sempre DENTRO il display)
+   ========================================================================== */
+.pokedex-popup-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1350;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+@media (min-width: 1025px) {
+    .pokedex-screen {
+        position: relative;
+    }
+
+    .pokedex-screen > .pokedex-popup-backdrop {
+        position: absolute;
+        inset: 0;
+        border-radius: 14px;
+    }
+}
+
+.pokedex-popup-dialog {
+    width: 100%;
+    max-width: 410px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.3);
+    color: #0f172a;
+}
+
+.pokedex-popup-header {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #0f172a;
+}
+
+.pokedex-popup-body {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #334155;
+    white-space: pre-line;
+    margin-bottom: 18px;
+}
+
+.pokedex-popup-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.pokedex-popup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.pokedex-popup-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+.pokedex-popup-btn-cancel {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.pokedex-popup-btn-confirm {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+}
+
+.pokedex-popup-btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+}

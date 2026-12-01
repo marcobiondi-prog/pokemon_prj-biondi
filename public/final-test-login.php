@@ -113,7 +113,7 @@ echo "=== RISULTATO FINALE ===\n";
 if ($loginSuccess && testIsLoggedIn()) {
     echo "✅ LOGIN FLOW COMPLETO E FUNZIONANTE\n";
     echo "\nOra testa nel browser:\n";
-    echo "1. Vai a: http://localhost/pokemon/lan_challenge-/public/?url=login\n";
+    echo "1. Vai a: http://localhost/pokemon/public/?url=login\n";
     echo "2. Compila il form con:\n";
     echo "   Email: user@example.com\n";
     echo "   Password: 123456\n";

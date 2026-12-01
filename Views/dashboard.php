@@ -165,13 +165,23 @@
     .delete-modal {
         display: none;
         position: fixed;
-        z-index: 1000;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        animation: fadeIn 0.3s ease;
+        inset: 0;
+        z-index: 1300;
+        background-color: rgba(15, 23, 42, 0.56);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        animation: fadeIn 0.2s ease;
+    }
+
+    @media (min-width: 1025px) {
+        .pokedex-screen > .delete-modal {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+        }
     }
 
     @keyframes fadeIn {
@@ -180,28 +190,24 @@
     }
 
     .delete-modal-content {
-        background-color: #f8f8f8;
-        margin: auto;
-        padding: 2cqw;
-        border-radius: 12px;
-        width: 90%;
-        max-width: 400px;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        animation: slideDown 0.3s ease;
+        background-color: #ffffff;
+        padding: 20px 22px;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 390px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+        animation: slideDown 0.22s ease;
     }
 
     @keyframes slideDown {
         from {
             opacity: 0;
-            transform: translate(-50%, -60%);
+            transform: translateY(-10px) scale(0.97);
         }
         to {
             opacity: 1;
-            transform: translate(-50%, -50%);
+            transform: translateY(0) scale(1);
         }
     }
 
@@ -286,8 +292,13 @@
 
     function showDeleteConfirmation(challengeId, title) {
         challengeIdToDelete = challengeId;
+        const modal = document.getElementById('deleteModal');
+        const screen = document.querySelector('.pokedex-screen');
+        if (modal && screen && modal.parentElement !== screen) {
+            screen.appendChild(modal);
+        }
         document.getElementById('challengeTitleInModal').textContent = '"' + title + '"';
-        document.getElementById('deleteModal').style.display = 'block';
+        if (modal) modal.style.display = 'flex';
     }
 
     function closeDeleteModal() {
@@ -322,9 +333,15 @@
     });
 
     function confirmDeleteBattle(id, title) {
-        if (confirm('Sei sicuro di voler eliminare il combattimento ' + title + '?')) {
-            window.location.href = '<?php echo $linkPrefix ?? "?url="; ?>battle/delete&id=' + id;
-        }
+        window.pokedexConfirm(
+            '⚠️ Elimina Battaglia',
+            'Sei sicuro di voler eliminare il combattimento "' + title + '"? Questa azione non può essere annullata.',
+            function () {
+                window.location.href = '<?php echo $linkPrefix ?? "?url="; ?>battle/delete&id=' + id;
+            },
+            'Elimina',
+            true
+        );
     }
 
     function switchDashboardTab(tab) {

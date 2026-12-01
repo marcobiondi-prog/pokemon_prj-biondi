@@ -23,7 +23,7 @@
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="/pokemon/lan_challenge-/public/?url=user/profile" class="form">
+            <form method="POST" action="/pokemon/public/?url=user/profile" class="form">
                 <div class="form-row-2">
                     <div class="form-group">
                         <label for="nome">Nome *</label>

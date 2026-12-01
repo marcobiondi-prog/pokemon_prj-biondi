@@ -9,7 +9,7 @@ class DashboardController
     public function index()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 

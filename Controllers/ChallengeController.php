@@ -7,7 +7,7 @@ class ChallengeController
     public function create()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -19,7 +19,7 @@ class ChallengeController
     public function store()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
@@ -30,7 +30,7 @@ class ChallengeController
 
         if (empty($title) || empty($description) || !$challengedId) {
             $_SESSION['error'] = 'Tutti i campi sono obbligatori';
-            header('Location: /pokemon/lan_challenge-/public/?url=challenges/create');
+            header('Location: /pokemon/public/?url=challenges/create');
             exit;
         }
 
@@ -51,28 +51,28 @@ class ChallengeController
         saveChallenge($challenge);
 
         $_SESSION['success'] = 'Challenge creata con successo!';
-        header('Location: /pokemon/lan_challenge-/public/');
+        header('Location: /pokemon/public/');
         exit;
     }
 
     public function show()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
         $challengeId = (int) ($_GET['id'] ?? 0);
         if (!$challengeId) {
             $_SESSION['error'] = 'Challenge non trovata';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
 
         $challenge = findChallengeById($challengeId);
         if (!$challenge) {
             $_SESSION['error'] = 'Challenge non trovata';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
 
@@ -84,33 +84,33 @@ class ChallengeController
     public function accept()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
         $_SESSION['success'] = 'Challenge accettata!';
-        header('Location: /pokemon/lan_challenge-/public/');
+        header('Location: /pokemon/public/');
         exit;
     }
 
     public function delete()
     {
         if (!isLoggedIn()) {
-            header('Location: /pokemon/lan_challenge-/public/?url=login');
+            header('Location: /pokemon/public/?url=login');
             exit;
         }
 
         $challengeId = (int) ($_POST['challenge_id'] ?? 0);
         if (!$challengeId) {
             $_SESSION['error'] = 'Challenge non trovata';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
 
         $challenge = findChallengeById($challengeId);
         if (!$challenge) {
             $_SESSION['error'] = 'Challenge non trovata';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
 
@@ -118,7 +118,7 @@ class ChallengeController
         // Verifica che l'utente sia lo sfidante della challenge
         if ((int) $challenge['challenger_id'] !== (int) $user['id']) {
             $_SESSION['error'] = 'Non hai il permesso di eliminare questa challenge';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/public/');
             exit;
         }
 
@@ -128,7 +128,7 @@ class ChallengeController
             $_SESSION['error'] = 'Errore durante l\'eliminazione della challenge';
         }
 
-        header('Location: /pokemon/lan_challenge-/public/');
+        header('Location: /pokemon/public/');
         exit;
     }
 }

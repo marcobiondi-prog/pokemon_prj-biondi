@@ -48,59 +48,94 @@
             </div>
 
             <!-- Pokémon Selezionati -->
-            <div style="margin-bottom: 2cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 1cqw;">
-                <!-- Pokemon Sfidante -->
-                <?php
-                    $pokemonChallenger = isset($challenge['pokemon_challenger_id']) ? findPokemonById((int)$challenge['pokemon_challenger_id']) : null;
-                    if ($pokemonChallenger):
+            <?php
+                $pokemonChallenger = !empty($challenge['pokemon_challenger_id']) ? findPokemonById((int)$challenge['pokemon_challenger_id']) : null;
+                $pokemonChallenged = !empty($challenge['pokemon_challenged_id']) ? findPokemonById((int)$challenge['pokemon_challenged_id']) : null;
+                $allTypes = ['fuoco', 'acqua', 'erba', 'insetto', 'elettro', 'drago', 'spettro', 'psico', 'buio', 'acciaio', 'folletto', 'lotta', 'terra', 'roccia', 'ghiaccio', 'volante', 'veleno', 'normale'];
+                $getTypeClass = fn(string $t) => in_array(strtolower(trim($t)), $allTypes, true) ? 'type-' . strtolower(trim($t)) : 'type-default';
+                $getPillClass = fn(string $t) => in_array(strtolower(trim($t)), $allTypes, true) ? 't-' . strtolower(trim($t)) : '';
+            ?>
+            <div class="arena-matchup" style="margin-bottom: 18px;">
+                <!-- Card Pokémon Sfidante -->
+                <?php if ($pokemonChallenger):
+                    $cId = (int) $pokemonChallenger['id'];
+                    $cGif = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$cId}.gif";
+                    $cArt = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$cId}.png";
                 ?>
-                <div style="padding: 1.5cqw; background: #ffebee; border-radius: 8px; border: 2px solid #ff6b6b;">
-                    <h4 style="font-size: clamp(13px, 2.2cqw, 15px); margin-bottom: 0.8cqw; color: #c62828;">
-                        🔴 <?php echo htmlspecialchars($pokemonChallenger['nome']); ?>
-                    </h4>
-                    <p style="font-size: clamp(10px, 1.8cqw, 12px); margin-bottom: 0.6cqw;">
-                        <strong>Tipo:</strong> <?php echo htmlspecialchars($pokemonChallenger['tipo_primario']);
-                            if (!empty($pokemonChallenger['tipo_secondario'])):
-                                echo ' / ' . htmlspecialchars($pokemonChallenger['tipo_secondario']);
-                            endif;
-                        ?>
-                    </p>
-                    <div style="font-size: clamp(9px, 1.6cqw, 11px); line-height: 1.5;">
-                        HP: <strong><?php echo (int)$pokemonChallenger['hp']; ?></strong> |
-                        ATK: <strong><?php echo (int)$pokemonChallenger['attacco']; ?></strong> |
-                        DEF: <strong><?php echo (int)$pokemonChallenger['difesa']; ?></strong><br>
-                        SP.ATK: <strong><?php echo (int)$pokemonChallenger['sp_attacco']; ?></strong> |
-                        SP.DEF: <strong><?php echo (int)$pokemonChallenger['sp_difesa']; ?></strong> |
-                        SPD: <strong><?php echo (int)$pokemonChallenger['velocita']; ?></strong>
+                <article class="poke-card <?php echo $getTypeClass($pokemonChallenger['tipo_primario'] ?? ''); ?>" onclick="openPokemonSheet(<?php echo $cId; ?>)" style="cursor: pointer;" title="Apri scheda completa di <?php echo htmlspecialchars($pokemonChallenger['nome']); ?>">
+                    <div class="poke-card-top">
+                        <h3 class="poke-card-name"><?php echo htmlspecialchars($pokemonChallenger['nome']); ?></h3>
+                        <span class="poke-turn-pill">🔴 Sfidante</span>
                     </div>
-                </div>
+                    <div class="poke-type-row">
+                        <span class="poke-type-pill <?php echo $getPillClass($pokemonChallenger['tipo_primario'] ?? ''); ?>"><?php echo htmlspecialchars($pokemonChallenger['tipo_primario']); ?></span>
+                        <?php if (!empty($pokemonChallenger['tipo_secondario'])): ?>
+                            <span class="poke-type-pill <?php echo $getPillClass($pokemonChallenger['tipo_secondario']); ?>"><?php echo htmlspecialchars($pokemonChallenger['tipo_secondario']); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="poke-sprite-stage">
+                        <img class="poke-sprite-img"
+                             src="<?php echo htmlspecialchars($cGif); ?>"
+                             onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($cArt); ?>';"
+                             alt="<?php echo htmlspecialchars($pokemonChallenger['nome']); ?>">
+                    </div>
+                    <div class="studio-bar-track">
+                        <div class="studio-bar-fill hp-high" style="width: 100%;"></div>
+                        <span class="studio-bar-label">HP <?php echo (int)$pokemonChallenger['hp']; ?> / <?php echo (int)$pokemonChallenger['hp']; ?></span>
+                    </div>
+                    <div class="poke-stats-grid">
+                        <div class="poke-stat-chip"><span class="poke-stat-label">ATK</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenger['attacco']; ?></span></div>
+                        <div class="poke-stat-chip"><span class="poke-stat-label">DEF</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenger['difesa']; ?></span></div>
+                        <div class="poke-stat-chip"><span class="poke-stat-label">SP.ATK</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenger['sp_attacco']; ?></span></div>
+                        <div class="poke-stat-chip"><span class="poke-stat-label">SPD</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenger['velocita']; ?></span></div>
+                    </div>
+                </article>
+                <?php else: ?>
+                <article class="poke-card type-default" style="text-align: center; padding: 28px 16px; color: #64748b;">
+                    🔴 Nessun Pokémon scelto dallo sfidante
+                </article>
                 <?php endif; ?>
 
-                <!-- Pokemon Sfidato -->
-                <?php
-                    $pokemonChallenged = isset($challenge['pokemon_challenged_id']) ? findPokemonById((int)$challenge['pokemon_challenged_id']) : null;
-                    if ($pokemonChallenged):
+                <div class="arena-vs-badge">VS</div>
+
+                <!-- Card Pokémon Sfidato -->
+                <?php if ($pokemonChallenged):
+                    $dId = (int) $pokemonChallenged['id'];
+                    $dGif = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$dId}.gif";
+                    $dArt = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{$dId}.png";
                 ?>
-                <div style="padding: 1.5cqw; background: #e3f2fd; border-radius: 8px; border: 2px solid #42a5f5;">
-                    <h4 style="font-size: clamp(13px, 2.2cqw, 15px); margin-bottom: 0.8cqw; color: #1565c0;">
-                        🔵 <?php echo htmlspecialchars($pokemonChallenged['nome']); ?>
-                    </h4>
-                    <p style="font-size: clamp(10px, 1.8cqw, 12px); margin-bottom: 0.6cqw;">
-                        <strong>Tipo:</strong> <?php echo htmlspecialchars($pokemonChallenged['tipo_primario']);
-                            if (!empty($pokemonChallenged['tipo_secondario'])):
-                                echo ' / ' . htmlspecialchars($pokemonChallenged['tipo_secondario']);
-                            endif;
-                        ?>
-                    </p>
-                    <div style="font-size: clamp(9px, 1.6cqw, 11px); line-height: 1.5;">
-                        HP: <strong><?php echo (int)$pokemonChallenged['hp']; ?></strong> |
-                        ATK: <strong><?php echo (int)$pokemonChallenged['attacco']; ?></strong> |
-                        DEF: <strong><?php echo (int)$pokemonChallenged['difesa']; ?></strong><br>
-                        SP.ATK: <strong><?php echo (int)$pokemonChallenged['sp_attacco']; ?></strong> |
-                        SP.DEF: <strong><?php echo (int)$pokemonChallenged['sp_difesa']; ?></strong> |
-                        SPD: <strong><?php echo (int)$pokemonChallenged['velocita']; ?></strong>
+                <article class="poke-card <?php echo $getTypeClass($pokemonChallenged['tipo_primario'] ?? ''); ?>" onclick="openPokemonSheet(<?php echo $dId; ?>)" style="cursor: pointer;" title="Apri scheda completa di <?php echo htmlspecialchars($pokemonChallenged['nome']); ?>">
+                    <div class="poke-card-top">
+                        <h3 class="poke-card-name"><?php echo htmlspecialchars($pokemonChallenged['nome']); ?></h3>
+                        <span class="poke-turn-pill">🔵 Sfidato</span>
                     </div>
-                </div>
+                    <div class="poke-type-row">
+                        <span class="poke-type-pill <?php echo $getPillClass($pokemonChallenged['tipo_primario'] ?? ''); ?>"><?php echo htmlspecialchars($pokemonChallenged['tipo_primario']); ?></span>
+                        <?php if (!empty($pokemonChallenged['tipo_secondario'])): ?>
+                            <span class="poke-type-pill <?php echo $getPillClass($pokemonChallenged['tipo_secondario']); ?>"><?php echo htmlspecialchars($pokemonChallenged['tipo_secondario']); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="poke-sprite-stage">
+                        <img class="poke-sprite-img"
+                             src="<?php echo htmlspecialchars($dGif); ?>"
+                             onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($dArt); ?>';"
+                             alt="<?php echo htmlspecialchars($pokemonChallenged['nome']); ?>">
+                    </div>
+                    <div class="studio-bar-track">
+                        <div class="studio-bar-fill hp-high" style="width: 100%;"></div>
+                        <span class="studio-bar-label">HP <?php echo (int)$pokemonChallenged['hp']; ?> / <?php echo (int)$pokemonChallenged['hp']; ?></span>
+                    </div>
+                    <div class="poke-stats-grid">
+                        <div class="poke-stat-chip"><span class="poke-stat-label">ATK</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenged['attacco']; ?></span></div>
+                        <div class="poke-stat-chip"><span class="poke-stat-label">DEF</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenged['difesa']; ?></span></div>
+                        <div class="poke-stat-chip"><span class="poke-stat-label">SP.ATK</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenged['sp_attacco']; ?></span></div>
+                        <div class="poke-stat-chip"><span class="poke-stat-label">SPD</span><span class="poke-stat-val"><?php echo (int)$pokemonChallenged['velocita']; ?></span></div>
+                    </div>
+                </article>
+                <?php else: ?>
+                <article class="poke-card type-default" style="text-align: center; padding: 28px 16px; color: #64748b;">
+                    🔵 In attesa del Pokémon dell'avversario
+                </article>
                 <?php endif; ?>
             </div>
 
@@ -115,7 +150,7 @@
                 </p>
             </div>
 
-            <div style="margin-bottom: 2cqw; padding: 1.5cqw; background: #f8f0e8; border-radius: 8px;">
+            <div style="margin-bottom: 2cqw; padding: 1.5cqw; background: #ffffff; border-radius: 14px; border: 1px solid #e6eaf2; box-shadow: 0 8px 24px rgba(20, 27, 45, 0.12), 0 2px 6px rgba(20, 27, 45, 0.06);">
                 <h3 style="font-size: clamp(14px, 2.4cqw, 16px); margin-bottom: 1cqw;">Stato</h3>
                 <p style="font-size: clamp(12px, 2cqw, 14px);">
                     <strong><?php echo $challenge['status'] === 'accepted' ? '✓ Accettata' : '⏳ In attesa'; ?></strong><br>

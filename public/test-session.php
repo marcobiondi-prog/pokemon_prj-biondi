@@ -45,7 +45,7 @@ echo "</pre>";
 <p style="margin-top: 20px; background: #f0f0f0; padding: 10px; border-radius: 5px;">
     <strong>Informazioni Cookie di Sessione:</strong><br>
     Session Cookie Name: PHPSESSID<br>
-    Session Path: /pokemon/lan_challenge-/public/<br>
+    Session Path: /pokemon/public/<br>
     <br>
     Per verificare che la sessione persista dopo il login, dovresti controllare:<br>
     1. Il browser mantiene il cookie PHPSESSID<br>

@@ -2,9 +2,10 @@
 /vendor/
 node_modules/
 
-# Environment
+# Environment & Secrets
 .env
 .env.local
+config/google.php
 
 # IDE
 .vscode/
