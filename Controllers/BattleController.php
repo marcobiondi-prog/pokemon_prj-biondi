@@ -105,11 +105,28 @@ class BattleController
 
         $user = getCurrentUser();
         $battleId = (int) ($_GET['id'] ?? 0);
+
+        if ($battleId <= 0) {
+            $userBattles = $this->battleModel->getBattlesByUser((int) $user['id'], 10);
+            $activeBattle = null;
+            foreach ($userBattles as $ub) {
+                if (($ub['status'] ?? '') !== 'completed') {
+                    $activeBattle = $ub;
+                    break;
+                }
+            }
+            if ($activeBattle) {
+                header('Location: /pokemon/lan_challenge-/public/?url=battle/play&id=' . (int) $activeBattle['id']);
+                exit;
+            }
+            header('Location: /pokemon/lan_challenge-/public/?url=battle/create');
+            exit;
+        }
+
         $battle = $this->battleModel->getBattle($battleId);
 
         if (!$battle) {
-            $_SESSION['error'] = 'Battaglia non trovata';
-            header('Location: /pokemon/lan_challenge-/public/');
+            header('Location: /pokemon/lan_challenge-/public/?url=battle/create');
             exit;
         }
 

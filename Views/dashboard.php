@@ -369,5 +369,28 @@
         const urlParams = new URLSearchParams(window.location.search);
         const tab = urlParams.get('tab') || 'challenges';
         switchDashboardTab(tab);
+
+        const mobHome = document.getElementById('mobile-nav-home');
+        const mobHistory = document.getElementById('mobile-nav-history');
+
+        if (mobHome) {
+            mobHome.addEventListener('click', function (e) {
+                e.preventDefault();
+                switchDashboardTab('challenges');
+                const nextUrl = new URL(window.location.href);
+                nextUrl.searchParams.set('tab', 'challenges');
+                window.history.replaceState({}, '', nextUrl.toString());
+            });
+        }
+
+        if (mobHistory) {
+            mobHistory.addEventListener('click', function (e) {
+                e.preventDefault();
+                switchDashboardTab('battles');
+                const nextUrl = new URL(window.location.href);
+                nextUrl.searchParams.set('tab', 'battles');
+                window.history.replaceState({}, '', nextUrl.toString());
+            });
+        }
     });
 </script>

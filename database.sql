@@ -99,9 +99,7 @@ CREATE TABLE IF NOT EXISTS battles (
     status ENUM('pending','ongoing','completed') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (challenger_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (challenged_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (pokemon_challenger_id) REFERENCES pokemons(id) ON DELETE SET NULL,
-    FOREIGN KEY (pokemon_challenged_id) REFERENCES pokemons(id) ON DELETE SET NULL,
+    INDEX idx_challenger (challenger_id),
+    INDEX idx_challenged (challenged_id),
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;

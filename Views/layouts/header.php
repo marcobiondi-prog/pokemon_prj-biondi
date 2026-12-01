@@ -37,25 +37,11 @@ $assetPrefix = $isSubdir ? '/pokemon/lan_challenge-/' : './';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=68">
+    <link rel="stylesheet" href="/pokemon/lan_challenge-/assets/css/style.css?v=80">
 </head>
 <body>
     <div class="pokedex-frame">
         <div class="pokedex-shell">
-            <!-- PWA Mobile Install Banner (visibile solo su mobile/tablet) -->
-            <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;" role="banner">
-                <div class="pwa-install-content">
-                    <img src="<?php echo $assetPrefix; ?>assets/img/icon-192.png" alt="PokéChallenge App Icon" class="pwa-install-icon">
-                    <div class="pwa-install-text">
-                        <strong>Installa PokéChallenge</strong>
-                        <span>Usa l'app a schermo intero senza barre</span>
-                    </div>
-                </div>
-                <div class="pwa-install-actions">
-                    <button type="button" id="pwa-install-btn" class="pwa-btn-install">Installa App</button>
-                    <button type="button" id="pwa-dismiss-btn" class="pwa-btn-dismiss" aria-label="Chiudi avviso">✕</button>
-                </div>
-            </div>
             <!-- Hardware Top-Left Lens & 3 LEDs + Centered Title (Proposal 1) -->
             <div class="pokedex-hardware-top" aria-hidden="true">
                 <span class="pokedex-lens"></span>
@@ -142,3 +128,17 @@ $assetPrefix = $isSubdir ? '/pokemon/lan_challenge-/' : './';
                     </header>
 
                     <main class="studio-main">
+                        <!-- PWA Install Banner (disponibile su Mobile, Tablet, Surface Pro 9 e Desktop 2K+) -->
+                        <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;" role="banner">
+                            <div class="pwa-install-content">
+                                <img src="<?php echo $assetPrefix; ?>assets/img/icon-192.png" alt="PokéChallenge App Icon" class="pwa-install-icon">
+                                <div class="pwa-install-text">
+                                    <strong>Installa PokéChallenge</strong>
+                                    <span>Usa l'app come Web App dedicata con accesso rapido</span>
+                                </div>
+                            </div>
+                            <div class="pwa-install-actions">
+                                <button type="button" id="pwa-install-btn" class="pwa-btn-install">Installa App</button>
+                                <button type="button" id="pwa-dismiss-btn" class="pwa-btn-dismiss" aria-label="Chiudi avviso">✕</button>
+                            </div>
+                        </div>

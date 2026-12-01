@@ -1,68 +1,68 @@
                     </main>
 
-                    <!-- Desktop Standard Navigation Pills (visibili su Desktop con scocca Pokédex) -->
-                    <div class="screen-bottom-nav desktop-only-nav">
-                        <button type="button" class="screen-nav-pill" onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href='<?php echo $homeUrl ?? "?url=dashboard"; ?>'; }" aria-label="Torna indietro">◀ Indietro</button>
-                        <button type="button" class="screen-nav-pill" onclick="if (window.history.length > 1) { window.history.forward(); } else { window.location.href='<?php echo ($linkPrefix ?? "?url=") . "battle/play"; ?>'; }" aria-label="Vai avanti">Avanti ▶</button>
-                    </div>
-
                     <?php
                     $isDash = (empty($currentUrl) || $currentUrl === 'dashboard');
                     $isBattlesTab = $isDash && (($currentTab ?? 'challenges') === 'battles');
                     $isHomeTab = $isDash && !$isBattlesTab;
                     ?>
-                    <!-- Native Mobile App Bottom Navigation Bar (Home | Sfide | Lotta | Storico | Profilo) -->
-                    <nav class="mobile-app-bottom-bar" aria-label="Navigazione Mobile App">
-                        <a href="<?php echo ($linkPrefix ?? '?url=') . 'dashboard&tab=challenges'; ?>" id="mobile-nav-home" class="mobile-tab-item <?php echo $isHomeTab ? 'is-active' : ''; ?>">
-                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                                <polyline points="9 22 9 12 15 12 15 22"/>
-                            </svg>
-                            <span class="mobile-tab-label">Home</span>
-                        </a>
-                        <a href="<?php echo ($linkPrefix ?? '?url=') . 'challenges/create'; ?>" id="mobile-nav-challenges" class="mobile-tab-item <?php echo str_starts_with($currentUrl ?? '', 'challenges') ? 'is-active' : ''; ?>">
-                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="16"/>
-                                <line x1="8" y1="12" x2="16" y2="12"/>
-                            </svg>
-                            <span class="mobile-tab-label">Sfide</span>
-                        </a>
-                        <a href="<?php echo ($linkPrefix ?? '?url=') . 'battle/play'; ?>" id="mobile-nav-battle" class="mobile-tab-item mobile-tab-battle <?php echo str_starts_with($currentUrl ?? '', 'battle') ? 'is-active' : ''; ?>">
-                            <div class="mobile-tab-battle-icon-wrap">
-                                <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                                </svg>
-                            </div>
-                            <span class="mobile-tab-label">Lotta</span>
-                        </a>
-                        <a href="<?php echo ($linkPrefix ?? '?url=') . 'dashboard&tab=battles'; ?>" id="mobile-nav-history" class="mobile-tab-item <?php echo $isBattlesTab ? 'is-active' : ''; ?>">
-                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                                <path d="M3 3v5h5"/>
-                                <path d="M12 7v5l4 2"/>
-                            </svg>
-                            <span class="mobile-tab-label">Storico</span>
-                        </a>
-                        <a href="<?php echo ($linkPrefix ?? '?url=') . 'user/profile'; ?>" id="mobile-nav-profile" class="mobile-tab-item <?php echo str_starts_with($currentUrl ?? '', 'user/profile') ? 'is-active' : ''; ?>">
-                            <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                <circle cx="12" cy="7" r="4"/>
-                            </svg>
-                            <span class="mobile-tab-label">Profilo</span>
-                        </a>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </div>
+                    <!-- App Bottom Navigation Bar (attiva su Mobile, Tablet, Surface Pro 9 e Desktop 2K+) -->
+                    <nav class="mobile-app-bottom-bar" aria-label="Navigazione App">
+                        <button type="button" class="bottom-history-btn" onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href='<?php echo $homeUrl ?? "?url=dashboard"; ?>'; }" aria-label="Torna indietro">◀ Indietro</button>
 
-    <!-- Scheda Personale Pokémon Modal (accessibile da tutta l'app) -->
-    <div id="pokemon-sheet-modal" class="poke-sheet-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="poke-sheet-title">
-        <div class="poke-sheet-dialog">
-            <button type="button" class="poke-sheet-close" onclick="closePokemonSheet()" aria-label="Chiudi scheda">✕</button>
-            <div id="poke-sheet-body" class="poke-sheet-body">
-                <div class="poke-sheet-loading">Caricamento scheda Pokémon...</div>
+                        <div class="mobile-app-tabs-group">
+                            <a href="<?php echo ($linkPrefix ?? '?url=') . 'dashboard&tab=challenges'; ?>" id="mobile-nav-home" class="mobile-tab-item <?php echo $isHomeTab ? 'is-active' : ''; ?>">
+                                <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                    <polyline points="9 22 9 12 15 12 15 22"/>
+                                </svg>
+                                <span class="mobile-tab-label">Home</span>
+                            </a>
+                            <a href="<?php echo ($linkPrefix ?? '?url=') . 'challenges/create'; ?>" id="mobile-nav-challenges" class="mobile-tab-item <?php echo str_starts_with($currentUrl ?? '', 'challenges') ? 'is-active' : ''; ?>">
+                                <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="16"/>
+                                    <line x1="8" y1="12" x2="16" y2="12"/>
+                                </svg>
+                                <span class="mobile-tab-label">Sfide</span>
+                            </a>
+                            <a href="<?php echo ($linkPrefix ?? '?url=') . 'battle/play'; ?>" id="mobile-nav-battle" class="mobile-tab-item mobile-tab-battle <?php echo str_starts_with($currentUrl ?? '', 'battle') ? 'is-active' : ''; ?>">
+                                <div class="mobile-tab-battle-icon-wrap">
+                                    <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                    </svg>
+                                </div>
+                                <span class="mobile-tab-label">Lotta</span>
+                            </a>
+                            <a href="<?php echo ($linkPrefix ?? '?url=') . 'dashboard&tab=battles'; ?>" id="mobile-nav-history" class="mobile-tab-item <?php echo $isBattlesTab ? 'is-active' : ''; ?>">
+                                <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                    <path d="M3 3v5h5"/>
+                                    <path d="M12 7v5l4 2"/>
+                                </svg>
+                                <span class="mobile-tab-label">Storico</span>
+                            </a>
+                            <a href="<?php echo ($linkPrefix ?? '?url=') . 'user/profile'; ?>" id="mobile-nav-profile" class="mobile-tab-item <?php echo str_starts_with($currentUrl ?? '', 'user/profile') ? 'is-active' : ''; ?>">
+                                <svg class="mobile-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                                <span class="mobile-tab-label">Profilo</span>
+                            </a>
+                        </div>
+
+                        <button type="button" class="bottom-history-btn" onclick="if (window.history.length > 1) { window.history.forward(); } else { window.location.href='<?php echo ($linkPrefix ?? "?url=") . "battle/play"; ?>'; }" aria-label="Vai avanti">Avanti ▶</button>
+                    </nav>
+
+                    <!-- Scheda Personale Pokémon Modal (dentro lo schermo Pokédex su Desktop, full-screen su Mobile) -->
+                    <div id="pokemon-sheet-modal" class="poke-sheet-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="poke-sheet-title">
+                        <div class="poke-sheet-dialog">
+                            <button type="button" class="poke-sheet-close" onclick="closePokemonSheet()" aria-label="Chiudi scheda">✕</button>
+                            <div id="poke-sheet-body" class="poke-sheet-body">
+                                <div class="poke-sheet-loading">Caricamento scheda Pokémon...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -267,7 +267,7 @@
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         const isDismissed = localStorage.getItem('poke_pwa_dismissed') === 'true';
 
-        if (!isStandalone && !isDismissed && banner && window.innerWidth <= 1024) {
+        if (!isStandalone && !isDismissed && banner) {
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
@@ -275,7 +275,7 @@
             });
 
             setTimeout(() => {
-                if (!isStandalone && !isDismissed && banner && window.innerWidth <= 1024) {
+                if (!isStandalone && !isDismissed && banner) {
                     banner.style.display = 'flex';
                 }
             }, 1200);
@@ -288,7 +288,7 @@
                         deferredPrompt = null;
                         banner.style.display = 'none';
                     } else {
-                        alert("Per installare PokéChallenge come Web App:\n\n• Android / Chrome: tocca ⋮ in alto a destra e seleziona 'Installa app' o 'Aggiungi a schermata Home'.\n• iPhone / Safari: tocca Condividi in basso e poi 'Aggiungi alla schermata Home'.");
+                        alert("Per installare PokéChallenge come Web App:\n\n• Desktop Chrome / Edge (Windows, Surface Pro 9, macOS): clicca l'icona di installazione nella barra degli indirizzi in alto a destra oppure apri il menu ⋮ → Salva e condividi → Installa pagina come app.\n• Android / Chrome: tocca ⋮ in alto a destra e seleziona 'Installa app' o 'Aggiungi a schermata Home'.\n• iPhone / Safari: tocca Condividi in basso e poi 'Aggiungi alla schermata Home'.");
                     }
                 });
             }
@@ -353,7 +353,7 @@
                 screen.style.setProperty('--bg-parallax-y', '0px');
                 return;
             }
-            const isMobile = window.innerWidth <= 1440;
+            const isMobile = window.innerWidth <= 1024;
             const maxShift = isMobile ? 72 : 52;
             const offset = -Math.min(maxShift, scrollTop * 0.24);
             screen.style.setProperty('--bg-parallax-y', offset.toFixed(1) + 'px');

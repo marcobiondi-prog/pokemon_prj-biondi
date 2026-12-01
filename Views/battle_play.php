@@ -480,17 +480,27 @@
 
         /* --- Effetto 3D Intro Scontro --- */
         let introTimer = null;
-        window.play3DIntro = function() {
+
+        function mount3DIntro() {
             const overlay = document.getElementById('battle-3d-intro');
+            const targetParent = document.querySelector('.pokedex-screen') || document.body;
+            if (overlay && overlay.parentElement !== targetParent) {
+                targetParent.appendChild(overlay);
+            }
+            return overlay;
+        }
+
+        window.play3DIntro = function() {
+            const overlay = mount3DIntro();
             if (!overlay) return;
-            overlay.classList.remove('is-playing');
+            overlay.classList.remove('is-playing', 'is-closing');
             overlay.style.display = 'flex';
             void overlay.offsetWidth;
             overlay.classList.add('is-playing');
             if (introTimer) clearTimeout(introTimer);
             introTimer = setTimeout(() => {
                 close3DIntro();
-            }, 3400);
+            }, 3800);
         };
 
         window.close3DIntro = function() {
@@ -504,7 +514,22 @@
             }, 280);
         };
 
-        window.addEventListener('load', function () {
+        document.addEventListener('click', function (e) {
+            const overlay = document.getElementById('battle-3d-intro');
+            if (overlay && e.target === overlay) {
+                close3DIntro();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            const overlay = document.getElementById('battle-3d-intro');
+            if (e.key === 'Escape' && overlay && overlay.style.display !== 'none') {
+                close3DIntro();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            mount3DIntro();
             // Mostra effetto 3D automatico all'inizio dello scontro (una volta per battaglia o su ?intro=1)
             const urlParams = new URLSearchParams(window.location.search);
             const forceIntro = urlParams.get('intro') === '1';
