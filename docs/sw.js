@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pokechallenge-ghpages-v10';
+const CACHE_NAME = 'pokechallenge-ghpages-v11';
 const STATIC_FILES = [
     './',
     './index.html',
     './manifest.json',
-    './assets/css/style.css?v=65',
+    './assets/css/style.css?v=66',
     './assets/img/arena-bg.jpg?v=4',
     './assets/img/icon-192.png',
     './assets/img/icon-512.png',
