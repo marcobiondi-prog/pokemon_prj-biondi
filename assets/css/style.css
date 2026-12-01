@@ -3273,10 +3273,16 @@ html, body {
 }
 
 .studio-topbar {
-    background: rgba(255, 255, 255, 0.90) !important;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: rgba(255, 255, 255, 0.92) !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(148, 184, 218, 0.35) !important;
+    border-bottom: 1px solid rgba(148, 184, 218, 0.42) !important;
+    box-shadow:
+        0 4px 12px -2px rgba(15, 23, 42, 0.14),
+        0 10px 24px -6px rgba(15, 23, 42, 0.10) !important;
 }
 
 .screen-bottom-nav {
