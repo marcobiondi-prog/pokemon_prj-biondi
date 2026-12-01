@@ -766,12 +766,16 @@
 
         const challengesHtml = state.challenges.length === 0
             ? `<div class="alert alert-info" style="margin-bottom:0;"><p style="margin:0;">Non hai ancora creato nessuna challenge. Usa il tasto <strong>+ Nuova</strong> per iniziare.</p></div>`
-            : `<div class="dex-list">${state.challenges.map((c) => `
+            : `<div class="dex-list">${state.challenges.map((c) => {
+                const isAcc = c.status === 'accepted';
+                return `
                 <div class="dex-row">
                     <div class="dex-row-info" style="flex:1;min-width:0;">
                         <h4 class="dex-row-title">${esc(c.title)}</h4>
-                        <div class="dex-row-sub">${c.status === 'accepted' ? 'Accettata' : 'In attesa'} · ${esc(c.createdAt)}</div>
-                        <div class="dex-progress"><div class="dex-progress-fill" style="width:${c.progress || 50}%"></div></div>
+                        <div class="challenge-status-row">
+                            <span class="challenge-status-badge ${isAcc ? 'is-accepted' : 'is-pending'}">${isAcc ? '✅ Accettata' : '⏳ In attesa'}</span>
+                            <span class="challenge-date-meta">${esc(c.createdAt)}</span>
+                        </div>
                         <div class="dex-row-actions">
                             <button type="button" class="dex-action-btn" onclick="navigate('challenges/show',{id:${c.id}})">Visualizza</button>
                             <button type="button" class="dex-action-btn dex-action-danger" onclick="deleteChallenge(${c.id})">Elimina</button>
@@ -782,7 +786,8 @@
                             ? `<img src="${gifUrl(c.pokemonId)}" onerror="this.onerror=null;this.src='${artUrl(c.pokemonId)}';" alt="${esc(c.pokemonName)}" class="battle-row-gif" style="cursor:pointer;" onclick="openPokemonSheet(${c.pokemonId})">`
                             : `<span class="dex-avatar">${esc(c.initials || 'PK')}</span>`}
                     </div>
-                </div>`).join('')}</div>`;
+                </div>`;
+            }).join('')}</div>`;
 
         const battlesHtml = state.battles.length === 0
             ? `<div class="alert alert-info" style="margin-bottom:0;"><p style="margin:0;">Nessuna battaglia ancora giocata. Premi <strong>+ Battaglia</strong> per scendere in arena.</p></div>`

@@ -55,17 +55,18 @@
                         <div class="dex-list">
                             <?php foreach ($challenges as $challenge):
                                 $isAccepted = ($challenge['status'] ?? 'pending') === 'accepted';
-                                $progress = $isAccepted ? 100 : 50;
-                                $statusLabel = $isAccepted ? 'Accettata' : 'In attesa';
+                                $statusLabel = $isAccepted ? '✅ Accettata' : '⏳ In attesa';
+                                $statusClass = $isAccepted ? 'is-accepted' : 'is-pending';
                                 $opponent = getOpponent($challenge, (int) $user['id']);
                                 $initials = strtoupper(substr($opponent['name'] ?? '?', 0, 1) . substr($opponent['cognome'] ?? '', 0, 1));
+                                $chPokeId = (int) ($challenge['pokemon_challenger_id'] ?? 0);
                             ?>
                                 <div class="dex-row">
                                     <div class="dex-row-info" style="flex: 1; min-width: 0;">
                                         <h4 class="dex-row-title"><?php echo htmlspecialchars($challenge['title']); ?></h4>
-                                        <div class="dex-row-sub"><?php echo htmlspecialchars($statusLabel); ?> · <?php echo htmlspecialchars(explode(' ', $challenge['created_at'])[0]); ?></div>
-                                        <div class="dex-progress">
-                                            <div class="dex-progress-fill" style="width: <?php echo (int) $progress; ?>%"></div>
+                                        <div class="challenge-status-row">
+                                            <span class="challenge-status-badge <?php echo $statusClass; ?>"><?php echo $statusLabel; ?></span>
+                                            <span class="challenge-date-meta"><?php echo htmlspecialchars(explode(' ', $challenge['created_at'])[0]); ?></span>
                                         </div>
                                         <div class="dex-row-actions">
                                             <a href="<?php echo $linkPrefix ?? '?url='; ?>challenges/show&id=<?php echo (int) $challenge['id']; ?>" class="dex-action-btn">Visualizza</a>
@@ -73,7 +74,16 @@
                                         </div>
                                     </div>
                                     <div class="dex-row-visual">
-                                        <span class="dex-avatar"><?php echo htmlspecialchars($initials); ?></span>
+                                        <?php if ($chPokeId > 0): ?>
+                                            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/<?php echo $chPokeId; ?>.gif"
+                                                 onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?php echo $chPokeId; ?>.png';"
+                                                 alt="Pokémon"
+                                                 class="battle-row-gif"
+                                                 style="cursor: pointer;"
+                                                 onclick="openPokemonSheet(<?php echo $chPokeId; ?>)">
+                                        <?php else: ?>
+                                            <span class="dex-avatar"><?php echo htmlspecialchars($initials); ?></span>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
