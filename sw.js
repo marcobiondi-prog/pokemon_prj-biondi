@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pokechallenge-pwa-v2';
+const CACHE_NAME = 'pokechallenge-pwa-v3';
 const STATIC_ASSETS = [
-    './',
-    './?url=dashboard',
-    './assets/css/style.css',
-    './assets/js/user-menu.js',
+    './public/',
+    './public/?url=dashboard',
+    './assets/css/style.css?v=80',
+    './assets/js/user-menu.js?v=6',
     './assets/img/icon-192.png',
     './assets/img/icon-512.png',
     './assets/img/icon.svg',
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
             }).catch(async () => {
                 const cached = await caches.match(request);
                 if (cached) return cached;
-                return caches.match('./?url=dashboard');
+                return caches.match('./public/?url=dashboard');
             })
         );
         return;

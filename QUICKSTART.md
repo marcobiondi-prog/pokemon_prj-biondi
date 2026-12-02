@@ -16,7 +16,7 @@ mysql -u root < database.sql
 
 ### 3️⃣ Accedi all'app
 ```
-http://localhost/pokemon/lan_challenge-/public/
+http://localhost/pokemon/public/
 ```
 
 ## 🏗️ Struttura Rapidissima
@@ -101,7 +101,7 @@ $router->get('/project/{id}', 'ProjectController@show');
 <ul>
     <?php foreach ($projects as $project): ?>
         <li>
-            <a href="/pokemon/lan_challenge-/project/<?php echo $project['id']; ?>">
+            <a href="/pokemon/project/<?php echo $project['id']; ?>">
                 <?php echo htmlspecialchars($project['name']); ?>
             </a>
         </li>

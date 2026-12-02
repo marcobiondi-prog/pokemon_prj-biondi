@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pokechallenge-pwa-v2';
+const CACHE_NAME = 'pokechallenge-pwa-v3';
 const STATIC_ASSETS = [
     './',
     './?url=dashboard',

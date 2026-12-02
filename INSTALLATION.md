@@ -52,9 +52,9 @@ Crea un nuovo virtual host in `conf/extra/httpd-vhosts.conf`:
 ```apache
 <VirtualHost *:80>
     ServerName challenge-app.local
-    DocumentRoot "c:/xampp/htdocs/pokemon/lan_challenge-/public"
+    DocumentRoot "c:/xampp/htdocs/pokemon/public"
     
-    <Directory "c:/xampp/htdocs/pokemon/lan_challenge-/public">
+    <Directory "c:/xampp/htdocs/pokemon/public">
         AllowOverride All
         Require all granted
     </Directory>
@@ -69,7 +69,7 @@ Aggiungi a `hosts` (C:\Windows\System32\drivers\etc\hosts):
 ### Opzione B: URL diretto (già configurato)
 Se usi il setup attuale, accedi tramite:
 ```
-http://localhost/pokemon/lan_challenge-/public/
+http://localhost/pokemon/public/
 ```
 
 ## Step 5: Verifica mod_rewrite
@@ -85,7 +85,7 @@ Assicurati che Apache abbia mod_rewrite abilitato. In XAMPP:
 ```
 http://challenge-app.local  (se usato l'opzione A)
 oppure
-http://localhost/pokemon/lan_challenge-/public/  (opzione B)
+http://localhost/pokemon/public/  (opzione B)
 ```
 
 ## Primo Login

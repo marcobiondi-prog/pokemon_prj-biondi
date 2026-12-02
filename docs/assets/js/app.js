@@ -703,11 +703,14 @@
         else if (p === 'user/profile') document.getElementById('mobile-nav-profile')?.classList.add('is-active');
     }
 
+    const navForwardHistory = [];
+
     window.navigate = function (page, params = {}, skipHistory = false) {
         if (cpuTimer) { clearTimeout(cpuTimer); cpuTimer = null; }
         if (!skipHistory && currentRoute) {
             navHistory.push({ ...currentRoute });
             if (navHistory.length > 20) navHistory.shift();
+            navForwardHistory.length = 0;
         }
         currentRoute = { page, params };
         render();
@@ -718,10 +721,21 @@
 
     window.appBack = function () {
         if (navHistory.length) {
+            if (currentRoute) navForwardHistory.push({ ...currentRoute });
             const prev = navHistory.pop();
             navigate(prev.page, prev.params, true);
         } else {
             navigate('dashboard', { tab: 'challenges' }, true);
+        }
+    };
+
+    window.appForward = function () {
+        if (navForwardHistory.length) {
+            if (currentRoute) navHistory.push({ ...currentRoute });
+            const next = navForwardHistory.pop();
+            navigate(next.page, next.params, true);
+        } else {
+            navigate('battle/play');
         }
     };
 
@@ -1663,14 +1677,14 @@
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         const isDismissed = localStorage.getItem('poke_pwa_dismissed') === 'true';
 
-        if (!isStandalone && !isDismissed && banner && window.innerWidth <= 1024) {
+        if (!isStandalone && !isDismissed && banner) {
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
                 banner.style.display = 'flex';
             });
             setTimeout(() => {
-                if (!isStandalone && !isDismissed && window.innerWidth <= 1024) banner.style.display = 'flex';
+                if (!isStandalone && !isDismissed) banner.style.display = 'flex';
             }, 1200);
             installBtn?.addEventListener('click', async () => {
                 if (deferredPrompt) {
@@ -1679,7 +1693,7 @@
                     deferredPrompt = null;
                     banner.style.display = 'none';
                 } else {
-                    alert("Per installare PokéChallenge come App 24/7:\n\n• Android / Chrome: tocca ⋮ in alto a destra → 'Installa app' o 'Aggiungi a schermata Home'.\n• iPhone / Safari: tocca Condividi in basso → 'Aggiungi alla schermata Home'.");
+                    alert("Per installare PokéChallenge come App 24/7:\n\n• Desktop Chrome / Edge (Windows, Surface Pro 9, macOS): clicca l'icona di installazione nella barra degli indirizzi oppure apri il menu ⋮ → Salva e condividi → Installa pagina come app.\n• Android / Chrome: tocca ⋮ in alto a destra → 'Installa app' o 'Aggiungi a schermata Home'.\n• iPhone / Safari: tocca Condividi in basso → 'Aggiungi alla schermata Home'.");
                 }
             });
             dismissBtn?.addEventListener('click', () => {
@@ -1739,7 +1753,7 @@
                 screen.style.setProperty('--bg-parallax-y', '0px');
                 return;
             }
-            const isMobile = window.innerWidth <= 1440;
+            const isMobile = window.innerWidth <= 1024;
             const maxShift = isMobile ? 72 : 52;
             const offset = -Math.min(maxShift, scrollTop * 0.24);
             screen.style.setProperty('--bg-parallax-y', offset.toFixed(1) + 'px');

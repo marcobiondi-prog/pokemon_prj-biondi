@@ -5,8 +5,8 @@ $currentTab = $_GET['tab'] ?? 'challenges';
 $isSubdir = str_contains($_SERVER['REQUEST_URI'] ?? '', '/pokemon/public');
 $linkPrefix = $isSubdir ? '/pokemon/public/?url=' : '?url=';
 $homeUrl = $isSubdir ? '/pokemon/public/' : './?url=dashboard';
-$manifestUrl = $isSubdir ? '/pokemon/manifest.json' : './manifest.json';
-$swUrl = $isSubdir ? '/pokemon/sw.js' : './sw.js';
+$manifestUrl = $isSubdir ? '/pokemon/public/manifest.json' : './manifest.json';
+$swUrl = $isSubdir ? '/pokemon/public/sw.js' : './sw.js';
 $assetPrefix = $isSubdir ? '/pokemon/' : './';
 ?>
 <!DOCTYPE html>
