@@ -443,6 +443,21 @@
         window.addEventListener('scroll', scheduleUpdate, { passive: true });
         window.addEventListener('resize', () => { syncTopBarHeight(); scheduleUpdate(); }, { passive: true });
         updateOnScroll();
+
+        // Live unread badge polling per PokéMail interna
+        const mailBadge = document.getElementById('nav-mail-badge');
+        if (mailBadge) {
+            const mailApiUrl = '<?php echo $linkPrefix ?? "?url="; ?>api/mail/unread';
+            setInterval(async () => {
+                try {
+                    const res = await fetch(mailApiUrl);
+                    const data = await res.json();
+                    const count = Number((data && data.unread) || 0);
+                    mailBadge.textContent = String(count);
+                    mailBadge.style.display = count > 0 ? 'inline-flex' : 'none';
+                } catch (e) {}
+            }, 8000);
+        }
     })();
     </script>
     <?php if (!empty($pageScript)) { echo $pageScript; } ?>

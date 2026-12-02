@@ -48,6 +48,8 @@ $router->add('POST', 'user/change-password', 'UserController@changePassword');
 $router->add('GET', 'challenges/create', 'ChallengeController@create');
 $router->add('POST', 'challenges/store', 'ChallengeController@store');
 $router->add('GET', 'challenges/show', 'ChallengeController@show');
+$router->add('GET', 'challenges/join', 'ChallengeController@join');
+$router->add('POST', 'challenges/join', 'ChallengeController@join');
 $router->add('POST', 'challenges/accept', 'ChallengeController@accept');
 $router->add('POST', 'challenges/delete', 'ChallengeController@delete');
 
@@ -61,6 +63,18 @@ $router->add('POST', 'battle/delete', 'BattleController@delete');
 $router->add('GET', 'battle/join', 'BattleController@join');
 $router->add('POST', 'battle/join', 'BattleController@join');
 $router->add('GET', 'api/battle/state', 'BattleController@apiState');
+
+// Rotte Client Email Interno (PokéMail — tutto dentro il Pokédex)
+$router->add('GET', 'mail', 'MailController@index');
+$router->add('GET', 'mail/reply', 'MailController@publicReply');
+$router->add('POST', 'mail/reply', 'MailController@publicReply');
+$router->add('POST', 'mail/send', 'MailController@send');
+$router->add('POST', 'mail/decline', 'MailController@decline');
+$router->add('POST', 'mail/delete', 'MailController@delete');
+$router->add('POST', 'mail/settings', 'MailController@saveSettings');
+$router->add('POST', 'mail/test-smtp', 'MailController@testSmtp');
+$router->add('POST', 'api/mail/send', 'MailController@apiSend');
+$router->add('GET', 'api/mail/unread', 'MailController@apiUnread');
 
 // API REST (interagiscono con il database MySQL via PDO)
 $router->add('POST', 'api/auth/login', 'Api\AuthApiController@login');

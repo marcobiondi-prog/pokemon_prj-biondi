@@ -28,12 +28,34 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="challenged_id">Chi vuoi sfidare?</label>
-                    <select id="challenged_id" name="challenged_id" required class="form-control">
+                    <label for="guest_email">📧 Invita Guest via Email (riceverà la mail con pulsanti Accetta / Rispondi)</label>
+                    <input type="email" id="guest_email" name="guest_email" list="ch-contacts-list" class="form-control" placeholder="es. amico@gmail.com">
+                    <datalist id="ch-contacts-list">
+                        <?php foreach (($contacts ?? []) as $c): ?>
+                            <option value="<?php echo htmlspecialchars($c['email']); ?>"><?php echo htmlspecialchars($c['name']); ?></option>
+                        <?php endforeach; ?>
+                    </datalist>
+                    <?php if (!empty($contacts)): ?>
+                        <div class="pokemail-contact-chips" style="margin-top: 6px;">
+                            <span class="pokemail-chips-label">Invita rapido:</span>
+                            <?php foreach (array_slice($contacts, 0, 5) as $c): ?>
+                                <button type="button" class="pokemail-contact-chip"
+                                        onclick="document.getElementById('guest_email').value='<?php echo htmlspecialchars($c['email'], ENT_QUOTES); ?>'">
+                                    🎮 <?php echo htmlspecialchars($c['name']); ?> <small>(<?php echo htmlspecialchars($c['email']); ?>)</small>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="form-group">
+                    <label for="challenged_id">Oppure seleziona un utente locale <span style="font-weight:400;color:#64748b;">(opzionale se inserisci l'email)</span></label>
+                    <select id="challenged_id" name="challenged_id" class="form-control">
                         <option value="">Seleziona un avversario</option>
                         <?php foreach ($opponents as $opponent): ?>
                             <option value="<?php echo (int) $opponent['id']; ?>">
                                 <?php echo htmlspecialchars(trim(($opponent['name'] ?? '') . ' ' . ($opponent['cognome'] ?? ''))); ?>
+                                <?php if (!empty($opponent['email'])): ?> (<?php echo htmlspecialchars($opponent['email']); ?>)<?php endif; ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

@@ -27,10 +27,10 @@
                             </span>
                         </button>
                         <button type="button" id="mode-btn-remote" class="battle-mode-btn" onclick="setBattleMode('remote')">
-                            <span class="battle-mode-icon">📧</span>
+                            <span class="battle-mode-icon">👑</span>
                             <span class="battle-mode-text">
-                                <strong>Invito Remoto Email</strong>
-                                <small>Sfida online sul server</small>
+                                <strong>Admin vs Guest (PokéMail)</strong>
+                                <small>Invito interno · Nessun client esterno</small>
                             </span>
                         </button>
                     </div>
@@ -47,14 +47,34 @@
                     </div>
                 </div>
 
-                <!-- Sezione Invito Remoto via Email -->
+                <!-- Sezione Invito Remoto via PokéMail Interna (Admin -> Guest) -->
                 <div id="remote-options-section" style="display: none;">
+                    <div class="admin-role-callout">
+                        <strong>👑 Ruolo Admin (Host):</strong> creando questa battaglia sei l'<strong>Admin</strong> della stanza sul server. L'invito verrà inviato direttamente nella <strong>PokéMail interna</strong> del Guest senza aprire app esterne.
+                    </div>
                     <div class="form-group">
-                        <label for="opponent_email">📧 Email dell'Avversario da invitare</label>
-                        <input type="email" id="opponent_email" name="opponent_email" placeholder="es. amico@gmail.com" class="form-control">
-                        <div style="font-size: 12px; color: #64748b; margin-top: 6px;">
-                            Verrà generato un invito remoto con link diretto al server: l'avversario sceglierà il proprio Pokémon e combatterete in tempo reale.
-                        </div>
+                        <label for="opponent_email">📧 Email del Guest da invitare</label>
+                        <input type="email" id="opponent_email" name="opponent_email" list="guest-contacts-list" placeholder="es. test@test.com" class="form-control">
+                        <datalist id="guest-contacts-list">
+                            <?php foreach (($contacts ?? []) as $c): ?>
+                                <option value="<?php echo htmlspecialchars($c['email']); ?>"><?php echo htmlspecialchars($c['name']); ?></option>
+                            <?php endforeach; ?>
+                        </datalist>
+                        <?php if (!empty($contacts)): ?>
+                            <div class="pokemail-contact-chips" style="margin-top: 8px;">
+                                <span class="pokemail-chips-label">Invita rapido:</span>
+                                <?php foreach (array_slice($contacts, 0, 5) as $c): ?>
+                                    <button type="button" class="pokemail-contact-chip"
+                                            onclick="document.getElementById('opponent_email').value='<?php echo htmlspecialchars($c['email'], ENT_QUOTES); ?>'">
+                                        🎮 <?php echo htmlspecialchars($c['name']); ?> <small>(<?php echo htmlspecialchars($c['email']); ?>)</small>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="form-group">
+                        <label for="invite_message">✍️ Messaggio email per il Guest <span style="font-weight:400; color:#64748b;">(opzionale)</span></label>
+                        <textarea id="invite_message" name="invite_message" rows="2" class="form-control" placeholder="Es. Ti sfido nell'Arena Pokédex! Accetta dalla tua PokéMail..."></textarea>
                     </div>
                 </div>
 
@@ -105,7 +125,7 @@
                 remSec.style.display = 'block';
                 oppPokeGroup.style.display = 'none';
                 emailInput.required = true;
-                submitBtn.textContent = '📧 Crea Scontro e Invita via Email';
+                submitBtn.textContent = '👑 Crea come Admin e Invia PokéMail';
             } else {
                 btnRemote.classList.remove('is-active');
                 btnCpu.classList.add('is-active');

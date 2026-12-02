@@ -18,23 +18,24 @@
     $nextAttackerName = $isP1Turn ? $p1['nome'] : $p2['nome'];
     $nextTargetSide = $isP1Turn ? 'p2' : 'p1';
 
-    $battleMode = $battle['mode'] ?? 'cpu'; // 'cpu' | 'remote' | 'local'
+    $battleMode = $battle['mode'] ?? 'cpu'; // 'cpu' | 'remote'
     $isCpuMode = ($battleMode === 'cpu');
     $isRemoteMode = ($battleMode === 'remote');
     $isWaitingOpponent = $isRemoteMode && (($battle['status'] ?? '') === 'waiting');
-    $mySide = $mySide ?? 'p1';
+    $myRole = $myRole ?? 'admin'; // 'admin' | 'guest'
+    $mySide = $mySide ?? 'p1';    // 'p1' (Admin) | 'p2' (Guest)
     $isCpuTurn = $isCpuMode && !$isP1Turn && !$isWaitingOpponent;
     $isRemoteWaitingTurn = $isRemoteMode && !$isWaitingOpponent && (($isP1Turn && $mySide !== 'p1') || (!$isP1Turn && $mySide !== 'p2'));
 
+    $p1TrainerName = $p1TrainerName ?? ($user['name'] ?? 'Admin');
     $opponentEmail = $battle['opponent_email'] ?? '';
-    $opponentTrainerName = $battle['opponent_name'] ?? ($isCpuMode ? 'CPU AI' : ($opponentEmail ?: 'Avversario'));
+    $opponentTrainerName = $battle['opponent_name'] ?? ($isCpuMode ? 'CPU AI' : ($opponentEmail ?: 'Guest'));
     $inviteToken = $battle['invite_token'] ?? '';
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost:9000';
-    $inviteUrl = $inviteToken ? ($scheme . '://' . $host . '/' . ($linkPrefix ?? '?url=') . 'battle/join&token=' . urlencode($inviteToken)) : '';
-    $mailtoSubject = rawurlencode('⚔️ Sfida Pokémon da ' . ($user['name'] ?? 'un Allenatore') . ' su PokéChallenge!');
-    $mailtoBody = rawurlencode("Ciao!\n\nTi sfido a uno scontro Pokémon live su PokéChallenge Arena!\nHo scelto " . ($p1['nome'] ?? 'il mio Pokémon') . ".\n\nCollegati al server da questo link per scegliere il tuo Pokémon e iniziare la battaglia:\n" . $inviteUrl . "\n\nBuona fortuna!");
-    $mailtoHref = 'mailto:' . rawurlencode($opponentEmail) . '?subject=' . $mailtoSubject . '&body=' . $mailtoBody;
+    $publicBase = function_exists('getServerPublicBaseUrl') ? getServerPublicBaseUrl() : 'http://192.168.137.1';
+    $lpClean = ltrim((string) ($linkPrefix ?? '?url='), '/');
+    $inviteUrl = $inviteToken ? ($publicBase . '/' . $lpClean . 'battle/join&token=' . urlencode($inviteToken)) : '';
+    $defaultMailSubject = '⚔️ Invito Battaglia #' . (int) $battle['id'] . ' da ' . $p1TrainerName . ' (' . ($p1['nome'] ?? 'Pokémon') . ')';
+    $defaultMailBody = "Ciao!\n\nSono {$p1TrainerName} (Admin della Battaglia #" . (int) $battle['id'] . ") e ti invito come Guest a partecipare allo scontro live su PokéChallenge Arena!\nHo scelto " . ($p1['nome'] ?? 'il mio Pokémon') . ".\n\nAccetta l'invito direttamente qui nella tua PokéMail per scegliere il tuo Pokémon e iniziare la battaglia!";
 
     $p1Id = (int) $p1['id'];
     $p2Id = (int) $p2['id'];
@@ -150,43 +151,106 @@
             </div>
         <?php endif; ?>
 
-        <!-- Barra Info Modalità + Tasto Intro 3D -->
+        <!-- Barra Info Modalità + Ruolo Admin/Guest + Tasto Intro 3D -->
         <div class="arena-mode-bar">
             <div class="arena-mode-badges">
                 <?php if ($isRemoteMode): ?>
-                    <span class="arena-mode-pill remote">📧 Scontro Remoto · <?php echo htmlspecialchars($opponentEmail ?: $opponentTrainerName); ?></span>
+                    <span class="arena-mode-pill role-<?php echo $myRole === 'admin' ? 'admin' : 'guest'; ?>">
+                        <?php echo $myRole === 'admin' ? '👑 Sei l\'ADMIN (Host)' : '🎮 Sei il GUEST'; ?>
+                    </span>
+                    <span class="arena-mode-pill remote">
+                        📧 Stanza #<?php echo (int) $battle['id']; ?> · <?php echo htmlspecialchars($myRole === 'admin' ? ($opponentTrainerName ?: $opponentEmail) : ('Admin: ' . $p1TrainerName)); ?>
+                    </span>
                 <?php else: ?>
                     <span class="arena-mode-pill cpu">🤖 Scontro vs CPU<?php echo ($battle['difficulty'] ?? '') === 'expert' ? ' (Esperto)' : ''; ?></span>
                 <?php endif; ?>
             </div>
-            <?php if (!$isWaitingOpponent): ?>
-                <button type="button" class="dex-action-btn" onclick="play3DIntro()">🎬 Intro 3D</button>
-            <?php endif; ?>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <?php if ($isRemoteMode && $myRole === 'admin' && $isWaitingOpponent): ?>
+                    <button type="button" class="dex-action-btn dex-action-primary" onclick="openInternalMailModal()">📧 PokéMail</button>
+                <?php endif; ?>
+                <?php if (!$isWaitingOpponent): ?>
+                    <button type="button" class="dex-action-btn" onclick="play3DIntro()">🎬 Intro 3D</button>
+                <?php endif; ?>
+            </div>
         </div>
 
-        <!-- Pannello Invito Remoto via Email (quando l'avversario deve ancora collegarsi) -->
-        <?php if ($isRemoteMode && $inviteUrl): ?>
+        <!-- Pannello Invito Remoto Admin -> Guest (Client PokéMail Interno, ZERO mailto esterni) -->
+        <?php if ($isRemoteMode && $myRole === 'admin' && $inviteUrl): ?>
             <div class="remote-invite-box <?php echo $isWaitingOpponent ? 'is-waiting' : 'is-connected'; ?>">
                 <div class="remote-invite-top">
                     <div>
                         <strong>
                             <?php if ($isWaitingOpponent): ?>
-                                ⏳ In attesa che <?php echo htmlspecialchars($opponentEmail ?: 'l\'avversario'); ?> si colleghi al server...
+                                👑 Stanza Admin attiva · In attesa del Guest (<span id="invited-guest-email-label"><?php echo htmlspecialchars($opponentEmail ?: 'Guest'); ?></span>)...
                             <?php else: ?>
-                                ✅ <?php echo htmlspecialchars($opponentTrainerName); ?> è connesso allo scontro!
+                                ✅ Il Guest <?php echo htmlspecialchars($opponentTrainerName); ?> è entrato nella tua stanza Admin!
                             <?php endif; ?>
                         </strong>
                         <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
-                            Invia l'invito via email o condividi il link diretto del server con il tuo avversario.
+                            <?php if ($isWaitingOpponent): ?>
+                                L'invito è già stato consegnato nella <strong>PokéMail interna</strong> del Guest. Puoi inviare un'altra email dal client interno senza uscire dal Pokédex.
+                            <?php else: ?>
+                                Scontro live sincronizzato sul server: Admin (Turno dispari) vs Guest (Turno pari).
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
-                <div class="remote-invite-link-row">
-                    <input type="text" id="remote-invite-url-input" value="<?php echo htmlspecialchars($inviteUrl); ?>" readonly class="form-control" style="font-size: 12px;">
-                </div>
-                <div class="remote-invite-actions">
-                    <a href="<?php echo htmlspecialchars($mailtoHref); ?>" class="dex-action-btn dex-action-primary">📧 Invia Email</a>
-                    <button type="button" class="dex-action-btn" onclick="copyInviteLink()">📋 Copia Link</button>
+                <?php if ($isWaitingOpponent): ?>
+                    <div class="remote-invite-link-row">
+                        <input type="text" id="remote-invite-url-input" value="<?php echo htmlspecialchars($inviteUrl); ?>" readonly class="form-control" style="font-size: 12px;">
+                    </div>
+                    <div class="remote-invite-actions">
+                        <button type="button" class="dex-action-btn dex-action-primary" onclick="openInternalMailModal()">📧 Invia / Modifica Email (PokéMail)</button>
+                        <a href="<?php echo $linkPrefix ?? '?url='; ?>mail&folder=sent" class="dex-action-btn">📬 Apri PokéMail</a>
+                        <button type="button" class="dex-action-btn" onclick="copyInviteLink()">📋 Copia Link</button>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Modale Compositore PokéMail Interno (montato dentro .pokedex-screen in Desktop!) -->
+            <div id="internal-mail-modal" class="pokedex-mail-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="internal-mail-modal-title">
+                <div class="pokedex-mail-modal-dialog">
+                    <div class="pokedex-mail-modal-head">
+                        <h3 id="internal-mail-modal-title">📧 Invia Invito via PokéMail Interna</h3>
+                        <button type="button" class="pokedex-mail-modal-close" onclick="closeInternalMailModal()" aria-label="Chiudi">✕</button>
+                    </div>
+                    <div id="internal-mail-feedback" style="display: none; margin-bottom: 10px;"></div>
+                    <form id="internal-mail-form" class="pokemail-form" onsubmit="return submitInternalMailInvite(event);">
+                        <input type="hidden" name="battle_id" value="<?php echo (int) $battle['id']; ?>">
+                        <div class="pokemail-field">
+                            <label for="im_recipient">A (Email Guest)</label>
+                            <input type="email" id="im_recipient" name="recipient_email" list="im-contacts-list"
+                                   value="<?php echo htmlspecialchars($opponentEmail); ?>" required class="form-control" placeholder="es. test@test.com">
+                            <datalist id="im-contacts-list">
+                                <?php foreach (($contacts ?? []) as $c): ?>
+                                    <option value="<?php echo htmlspecialchars($c['email']); ?>"><?php echo htmlspecialchars($c['name']); ?></option>
+                                <?php endforeach; ?>
+                            </datalist>
+                            <?php if (!empty($contacts)): ?>
+                                <div class="pokemail-contact-chips">
+                                    <?php foreach (array_slice($contacts, 0, 4) as $c): ?>
+                                        <button type="button" class="pokemail-contact-chip"
+                                                onclick="document.getElementById('im_recipient').value='<?php echo htmlspecialchars($c['email'], ENT_QUOTES); ?>'">
+                                            <?php echo htmlspecialchars($c['name']); ?> <small>(<?php echo htmlspecialchars($c['email']); ?>)</small>
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="pokemail-field">
+                            <label for="im_subject">Oggetto</label>
+                            <input type="text" id="im_subject" name="subject" value="<?php echo htmlspecialchars($defaultMailSubject); ?>" required class="form-control">
+                        </div>
+                        <div class="pokemail-field">
+                            <label for="im_body">Messaggio per il Guest</label>
+                            <textarea id="im_body" name="body" rows="3" required class="form-control"><?php echo htmlspecialchars($defaultMailBody); ?></textarea>
+                        </div>
+                        <div class="pokedex-mail-modal-actions">
+                            <button type="button" class="pokedex-popup-btn pokedex-popup-btn-cancel" onclick="closeInternalMailModal()">Chiudi</button>
+                            <button type="submit" id="im_submit_btn" class="pokedex-popup-btn pokedex-popup-btn-confirm">📨 Invia nel Client Interno</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         <?php endif; ?>
@@ -225,7 +289,17 @@
                             <h3 class="poke-card-name" style="cursor: pointer;" onclick="openPokemonSheet(<?php echo $p1Id; ?>)" title="Apri scheda personale">
                                 <?php echo htmlspecialchars($p1['nome']); ?>
                             </h3>
-                            <span class="poke-turn-pill"><?php echo $isP1Turn ? '⚡ Tuo turno' : 'Turno ' . $currentTurn; ?></span>
+                            <span class="poke-turn-pill">
+                                <?php
+                                    if ($isRemoteMode) {
+                                        echo $isP1Turn
+                                            ? ($mySide === 'p1' ? '👑 Tuo turno (Admin)' : '👑 Turno Admin')
+                                            : '👑 Admin';
+                                    } else {
+                                        echo $isP1Turn ? '⚡ Tuo turno' : 'Turno ' . $currentTurn;
+                                    }
+                                ?>
+                            </span>
                         </div>
 
                         <div class="poke-type-row" style="justify-content: space-between; align-items: center;">
@@ -283,9 +357,9 @@
                             </h3>
                             <span class="poke-turn-pill">
                                 <?php
-                                    if ($isWaitingOpponent) echo '⏳ Invitato';
-                                    elseif (!$isP1Turn) echo ($isCpuMode ? '🤖 Turno CPU' : '⚡ Turno avversario');
-                                    else echo ($isCpuMode ? '🤖 CPU' : htmlspecialchars($opponentTrainerName));
+                                    if ($isWaitingOpponent) echo '⏳ Guest invitato';
+                                    elseif (!$isP1Turn) echo ($isCpuMode ? '🤖 Turno CPU' : ($mySide === 'p2' ? '🎮 Tuo turno (Guest)' : '🎮 Turno Guest'));
+                                    else echo ($isCpuMode ? '🤖 CPU' : ('🎮 ' . htmlspecialchars($opponentTrainerName)));
                                 ?>
                             </span>
                         </div>
@@ -460,7 +534,11 @@
         const linkPrefix = '<?php echo $linkPrefix ?? "?url="; ?>';
 
         function confirmDeleteBattle(id, title) {
-            if (confirm('Sei sicuro di voler eliminare il combattimento ' + title + '?')) {
+            if (typeof window.pokedexConfirm === 'function') {
+                window.pokedexConfirm('🗑️ Elimina Combattimento', 'Sei sicuro di voler eliminare il combattimento ' + title + '?', function () {
+                    window.location.href = linkPrefix + 'battle/delete&id=' + id;
+                }, { danger: true, confirmText: 'Elimina' });
+            } else {
                 window.location.href = linkPrefix + 'battle/delete&id=' + id;
             }
         }
@@ -470,13 +548,94 @@
             if (!inp) return;
             inp.select();
             inp.setSelectionRange(0, 99999);
+            const notifyCopied = () => {
+                if (typeof window.pokedexAlert === 'function') {
+                    window.pokedexAlert('📋 Link Invito Copiato', 'Puoi comunque inviare l\'invito anche tramite il client PokéMail interno!');
+                }
+            };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(inp.value).then(() => alert('Link di invito copiato! Invialo al tuo avversario.'));
+                navigator.clipboard.writeText(inp.value).then(notifyCopied);
             } else {
                 document.execCommand('copy');
-                alert('Link di invito copiato!');
+                notifyCopied();
             }
         }
+
+        /* --- Client PokéMail Interno (Modale confinato dentro .pokedex-screen) --- */
+        function mountInternalMailModal() {
+            const modal = document.getElementById('internal-mail-modal');
+            const targetParent = document.querySelector('.pokedex-screen') || document.body;
+            if (modal && modal.parentElement !== targetParent) {
+                targetParent.appendChild(modal);
+            }
+            return modal;
+        }
+
+        window.openInternalMailModal = function () {
+            const modal = mountInternalMailModal();
+            if (!modal) return;
+            const fb = document.getElementById('internal-mail-feedback');
+            if (fb) { fb.style.display = 'none'; fb.innerHTML = ''; }
+            modal.style.display = 'flex';
+        };
+
+        window.closeInternalMailModal = function () {
+            const modal = document.getElementById('internal-mail-modal');
+            if (modal) modal.style.display = 'none';
+        };
+
+        window.submitInternalMailInvite = async function (event) {
+            event.preventDefault();
+            const form = event.target;
+            const btn = document.getElementById('im_submit_btn');
+            const fb = document.getElementById('internal-mail-feedback');
+            if (btn) { btn.disabled = true; btn.textContent = 'Invio in corso...'; }
+
+            try {
+                const bodyData = new URLSearchParams(new FormData(form));
+                const res = await fetch(linkPrefix + 'api/mail/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                    body: bodyData.toString()
+                });
+                const data = await res.json();
+                if (data && data.ok) {
+                    const emailLabel = document.getElementById('invited-guest-email-label');
+                    if (emailLabel && data.recipient_email) emailLabel.textContent = data.recipient_email;
+                    if (fb) {
+                        fb.className = 'alert alert-success';
+                        fb.style.display = 'block';
+                        fb.textContent = data.message || '⏳ Invito inviato, in attesa di risposta!';
+                    }
+                    setTimeout(() => closeInternalMailModal(), 1200);
+                } else {
+                    if (fb) {
+                        fb.className = 'alert alert-danger';
+                        fb.style.display = 'block';
+                        fb.textContent = '⚠️ ' + ((data && data.error) || 'Errore durante l\'invio.');
+                    }
+                }
+            } catch (err) {
+                if (fb) {
+                    fb.className = 'alert alert-danger';
+                    fb.style.display = 'block';
+                    fb.textContent = '⚠️ Errore di connessione al server PokéMail.';
+                }
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '📨 Invia nel Client Interno'; }
+            }
+            return false;
+        };
+
+        document.addEventListener('click', function (e) {
+            const modal = document.getElementById('internal-mail-modal');
+            if (modal && e.target === modal) closeInternalMailModal();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            const modal = document.getElementById('internal-mail-modal');
+            if (e.key === 'Escape' && modal && modal.style.display !== 'none') closeInternalMailModal();
+        });
 
         /* --- Effetto 3D Intro Scontro --- */
         let introTimer = null;

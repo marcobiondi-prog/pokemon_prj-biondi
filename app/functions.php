@@ -296,3 +296,68 @@ function updateChallengeProgress(int $challengeId, int $progressChallenger, int 
 
     return false;
 }
+
+
+/**
+ * Restituisce l'host raggiungibile in rete LAN/Hotspot per i link di invito Guest.
+ * Se l'app viene aperta da localhost/127.0.0.1, sostituisce automaticamente con l'IP LAN del server (default 192.168.137.1).
+ */
+function getServerPublicHost(): string
+{
+    $envHost = trim((string) (getenv('APP_PUBLIC_HOST') ?: ''));
+    if ($envHost !== '') {
+        return $envHost;
+    }
+
+    $rawHost = trim((string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost'));
+    $defaultLanIp = '192.168.137.1';
+
+    if (preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $rawHost, $m)) {
+        $port = $m[2] ?? '';
+        return $defaultLanIp . $port;
+    }
+
+    return $rawHost !== '' ? $rawHost : $defaultLanIp;
+}
+
+/**
+ * Restituisce lo URL base pubblico completo (es. https://xxxx.lhr.life oppure http://192.168.137.1)
+ * usato nei link dentro le email così che funzionino da qualsiasi dispositivo.
+ */
+function getServerPublicBaseUrl(): string
+{
+    $envUrl = trim((string) (getenv('APP_PUBLIC_URL') ?: ''));
+    if ($envUrl !== '') {
+        return rtrim($envUrl, '/');
+    }
+
+    $mailConfigFile = __DIR__ . '/../config/mail.php';
+    if (file_exists($mailConfigFile)) {
+        $cfg = require $mailConfigFile;
+        $cfgUrl = trim((string) ($cfg['public_url'] ?? ''));
+        if ($cfgUrl !== '') {
+            return rtrim($cfgUrl, '/');
+        }
+    }
+
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $scheme = $isHttps ? 'https' : 'http';
+    $host = getServerPublicHost();
+
+    return $scheme . '://' . $host;
+}
+
+function findChallengeByToken(string $token): ?array
+{
+    $token = trim($token);
+    if ($token === '') {
+        return null;
+    }
+    foreach (getAllChallenges() as $ch) {
+        if (!empty($ch['invite_token']) && hash_equals((string) $ch['invite_token'], $token)) {
+            return $ch;
+        }
+    }
+    return null;
+}

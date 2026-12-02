@@ -19,7 +19,7 @@ class DashboardController
         $battles = [];
         try {
             $battleModel = new BattleModel();
-            $battles = $battleModel->getBattlesByUser((int) $user['id'], 10);
+            $battles = $battleModel->getBattlesByUser((int) $user['id'], 10, (string) ($user['email'] ?? ''));
         } catch (\Throwable $e) {
             error_log('DashboardController battles error: ' . $e->getMessage());
         }

@@ -8,6 +8,15 @@ $homeUrl = $isSubdir ? '/pokemon/public/' : './?url=dashboard';
 $manifestUrl = $isSubdir ? '/pokemon/public/manifest.json' : './manifest.json';
 $swUrl = $isSubdir ? '/pokemon/public/sw.js' : './sw.js';
 $assetPrefix = $isSubdir ? '/pokemon/' : './';
+$unreadMailCount = 0;
+if ($navUser && !empty($navUser['email'])) {
+    try {
+        $headerMailModel = new \App\Models\MailModel();
+        $unreadMailCount = $headerMailModel->countUnread((string) $navUser['email'], (int) ($navUser['id'] ?? 0));
+    } catch (\Throwable $e) {
+        $unreadMailCount = 0;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -37,7 +46,7 @@ $assetPrefix = $isSubdir ? '/pokemon/' : './';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/pokemon/assets/css/style.css?v=80">
+    <link rel="stylesheet" href="/pokemon/assets/css/style.css?v=82">
 </head>
 <body>
     <div class="pokedex-frame">
@@ -82,6 +91,10 @@ $assetPrefix = $isSubdir ? '/pokemon/' : './';
                                 <a href="<?php echo $linkPrefix; ?>battle/play" class="studio-nav-link <?php echo str_starts_with($currentUrl, 'battle') ? 'is-active' : ''; ?>">
                                     Battaglia
                                 </a>
+                                <a href="<?php echo $linkPrefix; ?>mail" class="studio-nav-link studio-nav-mail <?php echo str_starts_with($currentUrl, 'mail') ? 'is-active' : ''; ?>">
+                                    Posta
+                                    <span id="nav-mail-badge" class="mail-unread-badge" style="<?php echo $unreadMailCount > 0 ? '' : 'display:none;'; ?>"><?php echo (int) $unreadMailCount; ?></span>
+                                </a>
                             </nav>
 
                             <div class="user-menu">
@@ -112,6 +125,12 @@ $assetPrefix = $isSubdir ? '/pokemon/' : './';
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                         </span>
                                         Battaglia Pokémon
+                                    </a>
+                                    <a href="<?php echo $linkPrefix; ?>mail" class="user-menu-item">
+                                        <span class="user-menu-item-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                                        </span>
+                                        PokéMail<?php if ($unreadMailCount > 0): ?> (<?php echo (int) $unreadMailCount; ?>)<?php endif; ?>
                                     </a>
                                     <a href="<?php echo $linkPrefix; ?>user/profile" class="user-menu-item">
                                         <span class="user-menu-item-icon">

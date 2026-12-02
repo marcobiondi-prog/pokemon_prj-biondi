@@ -1,5 +1,15 @@
 <?php $title = 'Dettagli Challenge - Challenge App'; $hideNavUserMenu = true; require __DIR__ . '/layouts/header.php'; ?>
         <div class="challenge-form">
+            <?php if (!empty($_SESSION['success'])): ?>
+                <div class="alert alert-success" style="margin-bottom: 12px;">
+                    <?php echo htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?>
+                </div>
+            <?php endif; ?>
+            <?php if (!empty($_SESSION['error'])): ?>
+                <div class="alert alert-danger" style="margin-bottom: 12px;">
+                    <?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
+                </div>
+            <?php endif; ?>
             <h2><?php echo htmlspecialchars($challenge['title']); ?></h2>
 
             <div style="margin-bottom: 2cqw; padding: 1.5cqw; background: #f0f0f0; border-radius: 8px;">
@@ -139,11 +149,21 @@
                 <?php endif; ?>
             </div>
 
+            <?php
+                $oppName = !empty($opponent)
+                    ? trim(($opponent['name'] ?? '') . ' ' . ($opponent['cognome'] ?? ''))
+                    : trim((string) (($challenge['guest_name'] ?? '') ?: (($challenge['guest_email'] ?? '') ? explode('@', $challenge['guest_email'])[0] : 'Guest invitato')));
+                $oppEmail = !empty($opponent['email'])
+                    ? (string) $opponent['email']
+                    : (string) ($challenge['guest_email'] ?? '');
+            ?>
             <div style="margin-bottom: 2cqw; padding: 1.5cqw; background: #e8f4f8; border-radius: 8px;">
                 <h3 style="font-size: clamp(14px, 2.4cqw, 16px); margin-bottom: 1cqw;">Avversario</h3>
                 <p style="font-size: clamp(12px, 2cqw, 14px);">
-                    <strong><?php echo htmlspecialchars($opponent['name'] . ' ' . $opponent['cognome']); ?></strong><br>
-                    Email: <?php echo htmlspecialchars($opponent['email']); ?>
+                    <strong><?php echo htmlspecialchars($oppName ?: 'Guest invitato'); ?></strong>
+                    <?php if ($oppEmail !== ''): ?>
+                        <br>Email: <?php echo htmlspecialchars($oppEmail); ?>
+                    <?php endif; ?>
                     <?php if (!empty($opponent['telefono'])): ?>
                         <br>Telefono: <?php echo htmlspecialchars($opponent['telefono']); ?>
                     <?php endif; ?>
@@ -153,7 +173,7 @@
             <div style="margin-bottom: 2cqw; padding: 1.5cqw; background: #ffffff; border-radius: 14px; border: 1px solid #e6eaf2; box-shadow: 0 8px 24px rgba(20, 27, 45, 0.12), 0 2px 6px rgba(20, 27, 45, 0.06);">
                 <h3 style="font-size: clamp(14px, 2.4cqw, 16px); margin-bottom: 1cqw;">Stato</h3>
                 <p style="font-size: clamp(12px, 2cqw, 14px);">
-                    <strong><?php echo $challenge['status'] === 'accepted' ? '✓ Accettata' : '⏳ In attesa'; ?></strong><br>
+                    <strong><?php echo $challenge['status'] === 'accepted' ? '✓ Accettata' : ($challenge['status'] === 'declined' ? '❌ Rifiutata' : '⏳ In attesa di risposta'); ?></strong><br>
                     Creata il: <?php echo htmlspecialchars(date('d/m/Y H:i', strtotime($challenge['created_at']))); ?>
                 </p>
             </div>

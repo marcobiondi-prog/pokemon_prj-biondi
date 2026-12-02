@@ -6,6 +6,7 @@ node_modules/
 .env
 .env.local
 config/google.php
+config/mail.local.php
 
 # IDE
 .vscode/

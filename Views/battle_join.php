@@ -7,15 +7,24 @@
     $defaultTrainerName = $inviteEmail ? ucfirst(explode('@', $inviteEmail)[0]) : 'Sfidante';
 ?>
         <div class="challenge-form">
-            <h2>📧 Invito a Scontro Remoto!</h2>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <h2 style="margin:0;">🎮 Partecipa come Guest</h2>
+                <span class="arena-mode-pill role-admin">👑 Admin: <?php echo htmlspecialchars($challengerName ?? 'Admin'); ?></span>
+            </div>
             <p style="font-size: 13.5px; color: #475569; margin-bottom: 16px;">
-                <strong><?php echo htmlspecialchars($challengerName ?? 'Un allenatore'); ?></strong> ti ha sfidato online su PokéChallenge Arena!
+                L'Admin <strong><?php echo htmlspecialchars($challengerName ?? 'Un allenatore'); ?></strong> ti ha invitato via <strong>PokéMail</strong> alla Stanza #<?php echo (int) ($battleId ?? 0); ?> su PokéChallenge Arena!
             </p>
+
+            <?php if (!empty($_SESSION['error'])): ?>
+                <div class="alert alert-danger" style="margin-bottom: 14px;">
+                    <?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
+                </div>
+            <?php endif; ?>
 
             <div class="remote-challenger-card">
                 <img src="<?php echo htmlspecialchars($cGif); ?>" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($cArt); ?>';" alt="<?php echo htmlspecialchars($cPokeName); ?>" class="remote-challenger-gif" onclick="openPokemonSheet(<?php echo $cPokeId; ?>)">
                 <div style="flex: 1;">
-                    <div style="font-size: 11px; font-weight: 700; color: #ef4444; text-transform: uppercase;">Pokémon Sfidante</div>
+                    <div style="font-size: 11px; font-weight: 700; color: #ef4444; text-transform: uppercase;">👑 Pokémon dell'Admin</div>
                     <strong style="font-size: 18px;"><?php echo htmlspecialchars($cPokeName); ?></strong>
                     <div style="font-size: 12px; color: #64748b;">
                         <?php echo htmlspecialchars($challengerPokemon['tipo_primario'] ?? ''); ?>
@@ -26,12 +35,22 @@
                 <button type="button" class="dex-action-btn" onclick="openPokemonSheet(<?php echo $cPokeId; ?>)">📋 Scheda</button>
             </div>
 
+            <?php if (!empty($isSelfAdmin)): ?>
+                <div class="alert alert-info" style="margin-top: 16px;">
+                    <strong>👑 Sei l'Admin di questa stanza!</strong><br>
+                    Per testare o giocare, accedi con l'account del Guest (es. <code><?php echo htmlspecialchars($inviteEmail ?: 'test@test.com'); ?></code>) e apri la sua <strong>PokéMail</strong>.
+                </div>
+                <div class="form-actions" style="margin-top: 12px;">
+                    <a href="<?php echo $linkPrefix ?? '?url='; ?>battle/play&id=<?php echo (int) ($battleId ?? 0); ?>" class="btn btn-primary">👑 Torna alla tua Stanza Admin</a>
+                </div>
+            <?php else: ?>
             <form method="POST" action="<?php echo $linkPrefix ?? '?url='; ?>battle/join&token=<?php echo htmlspecialchars($inviteToken ?? ''); ?>" class="form" id="joinBattleForm" style="margin-top: 18px;">
                 <input type="hidden" name="token" value="<?php echo htmlspecialchars($inviteToken ?? ''); ?>">
+                <input type="hidden" name="battle_id" value="<?php echo (int) ($battleId ?? 0); ?>">
 
                 <div class="form-group">
-                    <label for="opponent_name">Il tuo nome Allenatore</label>
-                    <input type="text" id="opponent_name" name="opponent_name" value="<?php echo htmlspecialchars($defaultTrainerName); ?>" required class="form-control">
+                    <label for="opponent_name">Il tuo nome Allenatore (Guest)</label>
+                    <input type="text" id="opponent_name" name="opponent_name" value="<?php echo htmlspecialchars(!empty($currentUser['name']) ? $currentUser['name'] : $defaultTrainerName); ?>" required class="form-control">
                 </div>
 
                 <div class="form-group">
@@ -43,9 +62,10 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">⚔️ Accetta e Entra in Arena!</button>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">⚔️ Accetta come Guest ed Entra in Arena!</button>
                 </div>
             </form>
+            <?php endif; ?>
         </div>
 
         <script>
@@ -65,6 +85,7 @@
         const hiddenEl = document.getElementById('join_pokemon_id');
         const previewEl = document.getElementById('join_preview');
 
+        if (input) {
         input.addEventListener('input', function () {
             const q = this.value.trim().toLowerCase();
             if (!q) {
@@ -87,6 +108,7 @@
             `).join('');
             listEl.style.display = 'block';
         });
+        }
 
         window.pickJoinPoke = function(id, name, gif, fallback) {
             hiddenEl.value = id;
@@ -105,12 +127,23 @@
             previewEl.style.display = 'block';
         };
 
-        document.getElementById('joinBattleForm').addEventListener('submit', function(e) {
-            if (!hiddenEl.value) {
-                e.preventDefault();
-                alert('Scegli il tuo Pokémon prima di entrare in arena!');
-            }
-        });
+        const joinForm = document.getElementById('joinBattleForm');
+        if (joinForm) {
+            joinForm.addEventListener('submit', function(e) {
+                if (!hiddenEl.value && input && input.value.trim()) {
+                    const q = input.value.trim().toLowerCase();
+                    const exact = worldPokemons.find(p => p.name.toLowerCase() === q)
+                               || worldPokemons.find(p => p.name.toLowerCase().includes(q));
+                    if (exact) hiddenEl.value = exact.id;
+                }
+                if (!hiddenEl.value) {
+                    e.preventDefault();
+                    if (typeof window.pokedexAlert === 'function') {
+                        window.pokedexAlert('🔵 Scegli un Pokémon', 'Seleziona il tuo Pokémon prima di entrare in arena!');
+                    }
+                }
+            });
+        }
 
         window.addEventListener('load', loadWorldList);
         </script>

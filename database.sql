@@ -88,18 +88,55 @@ INSERT INTO challenges (id, title, description, challenger_id, challenged_id, po
 ON DUPLICATE KEY UPDATE title = title;
 
 
--- Battles table
+-- Battles table (CPU & Server Admin/Guest Multiplayer)
 CREATE TABLE IF NOT EXISTS battles (
     id INT PRIMARY KEY AUTO_INCREMENT,
     challenger_id INT NOT NULL,
-    challenged_id INT NOT NULL,
+    challenged_id INT NOT NULL DEFAULT 0,
     pokemon_challenger_id INT,
     pokemon_challenged_id INT,
     turn INT DEFAULT 1,
-    status ENUM('pending','ongoing','completed') DEFAULT 'pending',
+    status ENUM('pending','waiting','ongoing','completed') DEFAULT 'ongoing',
+    mode VARCHAR(20) NOT NULL DEFAULT 'cpu',
+    difficulty VARCHAR(20) NOT NULL DEFAULT 'normal',
+    admin_user_id INT NOT NULL DEFAULT 0,
+    admin_email VARCHAR(255) DEFAULT '',
+    admin_name VARCHAR(120) DEFAULT '',
+    guest_user_id INT NULL DEFAULT NULL,
+    guest_email VARCHAR(255) DEFAULT '',
+    guest_name VARCHAR(120) DEFAULT '',
+    invite_token VARCHAR(64) DEFAULT NULL,
+    state_json LONGTEXT DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_challenger (challenger_id),
     INDEX idx_challenged (challenged_id),
-    INDEX idx_status (status)
+    INDEX idx_status (status),
+    INDEX idx_invite_token (invite_token)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Internal In-App Email Client table (Admin -> Guest Battle Invites & PokéMail)
+CREATE TABLE IF NOT EXISTS internal_emails (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    sender_user_id INT NULL,
+    sender_name VARCHAR(120) NOT NULL DEFAULT '',
+    sender_email VARCHAR(255) NOT NULL DEFAULT '',
+    recipient_user_id INT NULL,
+    recipient_email VARCHAR(255) NOT NULL,
+    subject VARCHAR(255) NOT NULL,
+    body TEXT NOT NULL,
+    type ENUM('battle_invite','system','general') NOT NULL DEFAULT 'battle_invite',
+    battle_id INT NULL,
+    invite_token VARCHAR(64) NULL,
+    invite_status ENUM('pending','accepted','declined') NOT NULL DEFAULT 'pending',
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    deleted_by_sender TINYINT(1) NOT NULL DEFAULT 0,
+    deleted_by_recipient TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    read_at TIMESTAMP NULL DEFAULT NULL,
+    INDEX idx_recipient_email (recipient_email),
+    INDEX idx_sender_email (sender_email),
+    INDEX idx_battle_id (battle_id),
+    INDEX idx_invite_token (invite_token),
+    INDEX idx_is_read (is_read)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;

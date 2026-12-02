@@ -3,13 +3,14 @@
 namespace App\Controllers;
 
 use App\Models\BattleModel;
+use App\Models\MailModel;
 
 /**
- * Controller for managing Pokémon battles with:
- * - Physical vs Special moves
- * - Animated GIF effects
- * - Critical hits (scaled by Speed)
- * - Special Energy bar (0-100%, +35% on Physical, -50% on Special)
+ * Controller for managing Pokémon battles:
+ * - CPU AI mode (Normal / Expert)
+ * - Server-backed Admin vs Guest multiplayer mode with in-app PokéMail invites
+ *   (creator = Admin/Host on P1; invited player = Guest on P2)
+ * - Persistent server-side battle state (HP, Special Energy, Critical Hits, Log)
  */
 class BattleController
 {
@@ -19,10 +20,12 @@ class BattleController
     private const MAX_ENERGY = 100;
 
     private BattleModel $battleModel;
+    private MailModel $mailModel;
 
     public function __construct()
     {
         $this->battleModel = new BattleModel();
+        $this->mailModel = new MailModel();
     }
 
     /** Show form to start a new battle */
@@ -35,12 +38,13 @@ class BattleController
 
         $user = getCurrentUser();
         $opponents = getOtherUsers((int) $user['id']);
+        $contacts = $this->mailModel->getKnownContacts((string) ($user['email'] ?? ''));
         $pokemons = $this->battleModel->getAllPokemons();
 
         include __DIR__ . '/../Views/battle_create.php';
     }
 
-    /** Store a new battle in the DB (CPU or Remote Email Invite) */
+    /** Store a new battle in MySQL (CPU or Server Admin->Guest Remote Email Invite) */
     public function store(): void
     {
         if (!isLoggedIn()) {
@@ -50,9 +54,13 @@ class BattleController
 
         $user = getCurrentUser();
         $challengerId = (int) ($user['id'] ?? 0);
+        $adminEmail = strtolower(trim((string) ($user['email'] ?? '')));
+        $adminName = trim((string) ($user['name'] ?? 'Admin'));
+
         $mode = ($_POST['mode'] ?? 'cpu') === 'remote' ? 'remote' : 'cpu';
         $difficulty = ($_POST['difficulty'] ?? 'normal') === 'expert' ? 'expert' : 'normal';
-        $opponentEmail = trim((string) ($_POST['opponent_email'] ?? ''));
+        $opponentEmail = strtolower(trim((string) ($_POST['opponent_email'] ?? '')));
+        $inviteMessage = trim((string) ($_POST['invite_message'] ?? ''));
         $challengedId = (int) ($_POST['challenged_id'] ?? 0);
         $pokemonChallengerId = (int) ($_POST['pokemon_challenger_id'] ?? 0);
         $pokemonChallengedId = (int) ($_POST['pokemon_challenged_id'] ?? 0);
@@ -63,35 +71,88 @@ class BattleController
             exit;
         }
 
+        if ($mode === 'remote') {
+            if ($opponentEmail === '' || !filter_var($opponentEmail, FILTER_VALIDATE_EMAIL)) {
+                $_SESSION['error'] = 'Inserisci un indirizzo email valido per invitare il Guest!';
+                header('Location: /pokemon/public/?url=battle/create');
+                exit;
+            }
+            if ($adminEmail !== '' && $opponentEmail === $adminEmail) {
+                $_SESSION['error'] = 'Non puoi invitare te stesso: inserisci l\'email di un altro allenatore Guest.';
+                header('Location: /pokemon/public/?url=battle/create');
+                exit;
+            }
+        }
+
         // Assicura che il Pokémon scelto esista nel DB (importandolo dal Pokédex Mondiale se necessario)
-        $this->battleModel->getPokemonById($pokemonChallengerId);
+        $p1 = $this->battleModel->getPokemonById($pokemonChallengerId);
 
         if (!$pokemonChallengedId) {
             $epicPool = [3, 6, 9, 25, 94, 130, 149, 150, 248, 384, 445, 448, 658];
             $pool = array_values(array_filter($epicPool, fn($x) => $x !== $pokemonChallengerId));
             $pokemonChallengedId = $pool[array_rand($pool)];
         }
-        $this->battleModel->getPokemonById($pokemonChallengedId);
+        $p2 = $this->battleModel->getPokemonById($pokemonChallengedId);
+
+        $inviteToken = ($mode === 'remote') ? bin2hex(random_bytes(12)) : '';
+        $initialStatus = ($mode === 'remote') ? 'waiting' : 'ongoing';
+
+        $initialState = [
+            'p1_max_hp'   => (int) ($p1['hp'] ?? 80),
+            'p2_max_hp'   => (int) ($p2['hp'] ?? 80),
+            'p1_hp'       => (int) ($p1['hp'] ?? 80),
+            'p2_hp'       => (int) ($p2['hp'] ?? 80),
+            'p1_energy'   => self::STARTING_ENERGY,
+            'p2_energy'   => self::STARTING_ENERGY,
+            'log'         => [],
+            'last_attack' => null,
+        ];
 
         $battleId = $this->battleModel->createBattle(
             $challengerId,
             $challengedId,
             $pokemonChallengerId,
-            $pokemonChallengedId
+            $pokemonChallengedId,
+            [
+                'mode'         => $mode,
+                'difficulty'   => $difficulty,
+                'status'       => $initialStatus,
+                'admin_email'  => $adminEmail,
+                'admin_name'   => $adminName,
+                'guest_email'  => $opponentEmail,
+                'invite_token' => $inviteToken,
+                'state'        => $initialState,
+            ]
         );
 
-        $inviteToken = ($mode === 'remote') ? bin2hex(random_bytes(8)) : '';
-        $_SESSION['battle_meta'][$battleId] = [
-            'mode'           => $mode,
-            'difficulty'     => $difficulty,
-            'opponent_email' => $opponentEmail,
-            'invite_token'   => $inviteToken,
-            'status'         => ($mode === 'remote') ? 'waiting' : 'ongoing',
-        ];
+        // Invia automaticamente l'email di invito tramite PokéMail interna + SMTP reale (se configurato)
+        if ($mode === 'remote' && $opponentEmail !== '') {
+            $p1Name = $p1['nome'] ?? 'il mio Pokémon';
+            $defaultBody = "Ciao!\n\nSono {$adminName} (Admin della stanza di battaglia #{$battleId}) e ti invito come Guest a partecipare a uno scontro Pokémon live su PokéChallenge Arena!\nHo scelto {$p1Name}.\n\nAccetta l'invito direttamente qui nella tua PokéMail per scegliere il tuo Pokémon e iniziare la battaglia in tempo reale!";
+            $finalBody = $inviteMessage !== '' ? $inviteMessage : $defaultBody;
+
+            $this->mailModel->sendWithSmtp([
+                'sender_user_id'  => $challengerId,
+                'sender_name'     => $adminName,
+                'sender_email'    => $adminEmail,
+                'recipient_email' => $opponentEmail,
+                'subject'         => "⚔️ Invito Battaglia #{$battleId} da {$adminName} ({$p1Name})",
+                'body'            => $finalBody,
+                'type'            => 'battle_invite',
+                'battle_id'       => $battleId,
+                'invite_token'    => $inviteToken,
+                'invite_status'   => 'pending',
+                'pokemon_id'      => (int) ($p1['id'] ?? $pokemonChallengerId),
+                'pokemon_name'    => $p1Name,
+            ]);
+
+            $_SESSION['success'] = "⏳ Invito inviato a {$opponentEmail}, in attesa di risposta!";
+        }
 
         unset($_SESSION['battle_state'][$battleId]);
 
-        header('Location: /pokemon/public/?url=battle/play&id=' . $battleId . '&intro=1');
+        $introParam = ($mode === 'remote') ? '' : '&intro=1';
+        header('Location: /pokemon/public/?url=battle/play&id=' . $battleId . $introParam);
         exit;
     }
 
@@ -104,10 +165,12 @@ class BattleController
         }
 
         $user = getCurrentUser();
+        $userId = (int) ($user['id'] ?? 0);
+        $userEmail = strtolower(trim((string) ($user['email'] ?? '')));
         $battleId = (int) ($_GET['id'] ?? 0);
 
         if ($battleId <= 0) {
-            $userBattles = $this->battleModel->getBattlesByUser((int) $user['id'], 10);
+            $userBattles = $this->battleModel->getBattlesByUser($userId, 10, $userEmail);
             $activeBattle = null;
             foreach ($userBattles as $ub) {
                 if (($ub['status'] ?? '') !== 'completed') {
@@ -144,8 +207,45 @@ class BattleController
             exit;
         }
 
-        if (!isset($_SESSION['battle_state'][$battleId])) {
-            $_SESSION['battle_state'][$battleId] = [
+        // Determine battle mode and Admin / Guest role from DB
+        $battleMode = ($battle['mode'] ?? 'cpu') === 'remote' ? 'remote' : 'cpu';
+        $battle['mode'] = $battleMode;
+        $battle['difficulty'] = ($battle['difficulty'] ?? 'normal') === 'expert' ? 'expert' : 'normal';
+        $battle['opponent_email'] = (string) ($battle['guest_email'] ?? '');
+        $battle['invite_token'] = (string) ($battle['invite_token'] ?? '');
+
+        $adminUserId = (int) ($battle['admin_user_id'] ?: $battle['challenger_id']);
+        $adminEmail = strtolower(trim((string) ($battle['admin_email'] ?? '')));
+        $guestUserId = (int) ($battle['guest_user_id'] ?? $battle['challenged_id'] ?? 0);
+        $guestEmail = strtolower(trim((string) ($battle['guest_email'] ?? '')));
+
+        $isAdminPlayer = ($adminUserId > 0 && $userId === $adminUserId)
+            || ($adminEmail !== '' && $userEmail === $adminEmail);
+        $isGuestPlayer = !$isAdminPlayer && (
+            ($guestUserId > 0 && $userId === $guestUserId)
+            || ($guestEmail !== '' && $userEmail === $guestEmail)
+            || !empty($_SESSION['guest_battles'][$battleId])
+        );
+
+        if ($battleMode === 'remote' && !$isAdminPlayer && !$isGuestPlayer) {
+            $_SESSION['error'] = 'Non hai i permessi per accedere a questa stanza di battaglia.';
+            header('Location: /pokemon/public/?url=dashboard');
+            exit;
+        }
+
+        $myRole = ($battleMode === 'remote') ? ($isAdminPlayer ? 'admin' : 'guest') : 'admin';
+        $mySide = ($myRole === 'guest') ? 'p2' : 'p1';
+
+        $p1TrainerName = trim((string) ($battle['admin_name'] ?? '')) ?: ($isAdminPlayer ? ($user['name'] ?? 'Admin') : 'Admin');
+        $p2TrainerName = ($battleMode === 'cpu')
+            ? 'CPU AI'
+            : (trim((string) ($battle['guest_name'] ?? '')) ?: ($guestEmail ?: 'Guest'));
+        $battle['opponent_name'] = $p2TrainerName;
+
+        // Load persistent state from DB (fallback to session or fresh state)
+        $state = $this->battleModel->decodeState($battle);
+        if (!$state) {
+            $state = $_SESSION['battle_state'][$battleId] ?? [
                 'p1_max_hp'   => (int) $p1['hp'],
                 'p2_max_hp'   => (int) $p2['hp'],
                 'p1_hp'       => (int) $p1['hp'],
@@ -155,25 +255,35 @@ class BattleController
                 'log'         => [],
                 'last_attack' => null,
             ];
+            $this->battleModel->updateBattleState($battleId, (int) $battle['turn'], (string) $battle['status'], $state);
         }
 
-        $state = &$_SESSION['battle_state'][$battleId];
-        // Ensure energy keys exist for older sessions
         $state['p1_energy'] = $state['p1_energy'] ?? self::STARTING_ENERGY;
         $state['p2_energy'] = $state['p2_energy'] ?? self::STARTING_ENERGY;
+        $state['log'] = is_array($state['log'] ?? null) ? $state['log'] : [];
 
-        $p1['hp'] = $state['p1_hp'];
-        $p2['hp'] = $state['p2_hp'];
-
-        $meta = $_SESSION['battle_meta'][$battleId] ?? [];
-        $battle['mode'] = $meta['mode'] ?? 'cpu';
-        $battle['difficulty'] = $meta['difficulty'] ?? 'normal';
-        $battle['opponent_email'] = $meta['opponent_email'] ?? '';
-        $battle['invite_token'] = $meta['invite_token'] ?? '';
+        $p1['hp'] = (int) $state['p1_hp'];
+        $p2['hp'] = (int) $state['p2_hp'];
 
         // Execute attack when explicitly requested or when CPU takes its turn
         $act = $_GET['action'] ?? '';
-        if ($act === 'attack' || $act === 'cpu_attack') {
+        if (($act === 'attack' || $act === 'cpu_attack') && ($battle['status'] ?? '') === 'ongoing') {
+            $turn = (int) $battle['turn'];
+            $isP1Turn = ($turn % 2 === 1);
+
+            // Enforce strict server-side turn ownership in Admin vs Guest remote battles
+            if ($battleMode === 'remote') {
+                if ($act === 'cpu_attack') {
+                    header('Location: /pokemon/public/?url=battle/play&id=' . $battleId);
+                    exit;
+                }
+                if (($isP1Turn && $mySide !== 'p1') || (!$isP1Turn && $mySide !== 'p2')) {
+                    $_SESSION['error'] = 'Attendi il turno del tuo avversario!';
+                    header('Location: /pokemon/public/?url=battle/play&id=' . $battleId);
+                    exit;
+                }
+            }
+
             if ($act === 'cpu_attack') {
                 $cpuEn = (int) ($state['p2_energy'] ?? 50);
                 $prob = (($battle['difficulty'] ?? 'normal') === 'expert') ? 85 : 60;
@@ -181,8 +291,6 @@ class BattleController
             } else {
                 $moveType = ($_GET['move_type'] ?? 'physical') === 'special' ? 'special' : 'physical';
             }
-            $turn = (int) $battle['turn'];
-            $isP1Turn = ($turn % 2 === 1);
 
             $attacker = $isP1Turn ? $p1 : $p2;
             $defender = $isP1Turn ? $p2 : $p1;
@@ -219,7 +327,8 @@ class BattleController
 
             $categoryLabel = $moveType === 'special' ? 'Speciale' : 'Fisico';
             $critLabel = $isCrit ? ' 💥 COLPO CRITICO!' : '';
-            $logEntry = "Turno {$turn}: {$attacker['nome']} usa {$moveInfo['name']} ({$categoryLabel}) su {$defender['nome']} infliggendo {$damage} danni{$critLabel}{$effectivenessNote} (HP rimasti: {$remainingHp}).";
+            $roleTag = ($battleMode === 'remote') ? ($isP1Turn ? ' [Admin]' : ' [Guest]') : '';
+            $logEntry = "Turno {$turn}{$roleTag}: {$attacker['nome']} usa {$moveInfo['name']} ({$categoryLabel}) su {$defender['nome']} infliggendo {$damage} danni{$critLabel}{$effectivenessNote} (HP rimasti: {$remainingHp}).";
             $state['log'][] = $logEntry;
 
             $state['last_attack'] = [
@@ -237,27 +346,39 @@ class BattleController
             ];
 
             $nextTurn = $turn + 1;
-            $this->battleModel->updateTurn($battleId, $nextTurn, 'ongoing');
             $battle['turn'] = $nextTurn;
 
             if ($remainingHp <= 0) {
                 $state['log'][] = "{$defender['nome']} è esausto! {$attacker['nome']} vince la battaglia!";
-                $this->battleModel->completeBattle($battleId, (int) $attacker['id'], (int) $defender['id']);
+                $this->battleModel->completeBattle($battleId, (int) $attacker['id'], (int) $defender['id'], $state);
+                $_SESSION['battle_state'][$battleId] = $state;
                 header('Location: /pokemon/public/?url=battle/result&id=' . $battleId);
                 exit;
             }
+
+            $this->battleModel->updateBattleState($battleId, $nextTurn, 'ongoing', $state);
+            $_SESSION['battle_state'][$battleId] = $state;
 
             header('Location: /pokemon/public/?url=battle/play&id=' . $battleId);
             exit;
         }
 
-        $p1MaxHp = $state['p1_max_hp'];
-        $p2MaxHp = $state['p2_max_hp'];
-        $p1Energy = $state['p1_energy'];
-        $p2Energy = $state['p2_energy'];
+        $p1MaxHp = (int) $state['p1_max_hp'];
+        $p2MaxHp = (int) $state['p2_max_hp'];
+        $p1Energy = (int) $state['p1_energy'];
+        $p2Energy = (int) $state['p2_energy'];
         $battleLog = $state['log'];
-        $lastAttack = $state['last_attack'] ?? null;
-        $state['last_attack'] = null;
+
+        // Show each attack animation once per client session (so both Admin & Guest see it!)
+        $rawLastAttack = $state['last_attack'] ?? null;
+        $lastAttack = null;
+        if (!empty($rawLastAttack) && isset($rawLastAttack['turn'])) {
+            $seenTurn = (int) ($_SESSION['seen_attack_turn'][$battleId] ?? 0);
+            if ((int) $rawLastAttack['turn'] > $seenTurn) {
+                $lastAttack = $rawLastAttack;
+                $_SESSION['seen_attack_turn'][$battleId] = (int) $rawLastAttack['turn'];
+            }
+        }
 
         $currentTurn = (int) $battle['turn'];
         $isP1Turn = ($currentTurn % 2 === 1);
@@ -269,7 +390,10 @@ class BattleController
 
         $physicalMove = $this->getMoveForPokemon($currentAttacker, 'physical');
         $specialMove = $this->getMoveForPokemon($currentAttacker, 'special');
-        $recentBattles = $this->battleModel->getBattlesByUser((int) $user['id'], 5);
+        $recentBattles = $this->battleModel->getBattlesByUser($userId, 5, $userEmail);
+        $contacts = ($myRole === 'admin' && $battleMode === 'remote')
+            ? $this->mailModel->getKnownContacts($userEmail)
+            : [];
 
         include __DIR__ . '/../Views/battle_play.php';
     }
@@ -292,10 +416,11 @@ class BattleController
             exit;
         }
 
+        $state = $this->battleModel->decodeState($battle) ?? ($_SESSION['battle_state'][$battleId] ?? []);
         $winnerPokemon = $this->battleModel->getPokemonById((int) $battle['pokemon_challenger_id']);
         $loserPokemon  = $this->battleModel->getPokemonById((int) $battle['pokemon_challenged_id']);
-        $battleLog     = $_SESSION['battle_state'][$battleId]['log'] ?? [];
-        $lastAttack    = $_SESSION['battle_state'][$battleId]['last_attack'] ?? null;
+        $battleLog     = $state['log'] ?? [];
+        $lastAttack    = $state['last_attack'] ?? null;
 
         include __DIR__ . '/../Views/battle_result.php';
     }
@@ -383,7 +508,7 @@ class BattleController
     }
 
     /**
-     * Delete a battle and redirect back.
+     * Delete a battle (only Admin/owner can delete in remote mode).
      */
     public function delete(): void
     {
@@ -392,8 +517,23 @@ class BattleController
             exit;
         }
 
+        $user = getCurrentUser();
+        $userId = (int) ($user['id'] ?? 0);
+        $userEmail = strtolower(trim((string) ($user['email'] ?? '')));
         $battleId = (int) ($_POST['battle_id'] ?? $_GET['id'] ?? 0);
+
         if ($battleId > 0) {
+            $battle = $this->battleModel->getBattle($battleId);
+            if ($battle && ($battle['mode'] ?? 'cpu') === 'remote') {
+                $adminUid = (int) ($battle['admin_user_id'] ?: $battle['challenger_id']);
+                $adminEmail = strtolower(trim((string) ($battle['admin_email'] ?? '')));
+                $isAdmin = ($userId === $adminUid) || ($adminEmail !== '' && $userEmail === $adminEmail);
+                if (!$isAdmin) {
+                    $_SESSION['error'] = 'Solo l\'Admin che ha creato la battaglia può eliminarla.';
+                    header('Location: /pokemon/public/?url=dashboard');
+                    exit;
+                }
+            }
             $this->battleModel->deleteBattle($battleId);
             $_SESSION['success'] = 'Combattimento eliminato con successo!';
         } else {
@@ -404,35 +544,167 @@ class BattleController
         exit;
     }
 
-    /** Remote invite acceptance flow */
+    /** Server-backed Guest invite acceptance flow (GET shows picker, POST joins as Guest) */
     public function join(): void
     {
         $battleId = (int) ($_GET['id'] ?? $_POST['battle_id'] ?? 0);
         $inviteToken = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
-        $battle = $battleId > 0 ? $this->battleModel->getBattle($battleId) : null;
+
+        $battle = $inviteToken !== ''
+            ? $this->battleModel->getBattleByToken($inviteToken)
+            : ($battleId > 0 ? $this->battleModel->getBattle($battleId) : null);
+
         if (!$battle) {
-            $_SESSION['error'] = 'Invito non trovato.';
-            header('Location: /pokemon/public/');
+            $_SESSION['error'] = 'Invito alla battaglia non trovato o scaduto.';
+            header('Location: /pokemon/public/?url=' . (isLoggedIn() ? 'mail' : 'login'));
             exit;
         }
+
+        $battleId = (int) $battle['id'];
+        $inviteToken = (string) ($battle['invite_token'] ?? $inviteToken);
+
+        // If battle is already completed, go to result
+        if (($battle['status'] ?? '') === 'completed') {
+            header('Location: /pokemon/public/?url=battle/result&id=' . $battleId);
+            exit;
+        }
+
+        $currentUser = isLoggedIn() ? getCurrentUser() : null;
+        $currentUserId = (int) ($currentUser['id'] ?? 0);
+        $currentUserEmail = strtolower(trim((string) ($currentUser['email'] ?? '')));
+
+        $adminUid = (int) ($battle['admin_user_id'] ?: $battle['challenger_id']);
+        $adminEmail = strtolower(trim((string) ($battle['admin_email'] ?? '')));
+        $isSelfAdmin = $currentUser && (
+            ($currentUserId > 0 && $currentUserId === $adminUid)
+            || ($adminEmail !== '' && $currentUserEmail === $adminEmail)
+        );
+
+        // If battle already started and this user is already the Guest, enter Arena directly
+        if (($battle['status'] ?? '') === 'ongoing' && !$isSelfAdmin && $currentUser) {
+            $guestUid = (int) ($battle['guest_user_id'] ?? 0);
+            $guestEmail = strtolower(trim((string) ($battle['guest_email'] ?? '')));
+            if (($guestUid > 0 && $guestUid === $currentUserId) || ($guestEmail !== '' && $guestEmail === $currentUserEmail)) {
+                $_SESSION['guest_battles'][$battleId] = true;
+                header('Location: /pokemon/public/?url=battle/play&id=' . $battleId);
+                exit;
+            }
+        }
+
         $challengerPokemon = $this->battleModel->getPokemonById((int) $battle['pokemon_challenger_id']);
-        $challengerName = 'Allenatore';
-        $inviteEmail = $_SESSION['battle_meta'][$battleId]['opponent_email'] ?? '';
+        $challengerName = trim((string) ($battle['admin_name'] ?? '')) ?: 'Admin';
+        $inviteEmail = (string) ($battle['guest_email'] ?? '');
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($isSelfAdmin) {
+                $_SESSION['error'] = 'Sei l\'Admin di questa battaglia: attendi che il Guest accetti il tuo invito!';
+                header('Location: /pokemon/public/?url=battle/play&id=' . $battleId);
+                exit;
+            }
+
+            $guestName = trim((string) ($_POST['opponent_name'] ?? ''));
+            $guestPokemonId = (int) ($_POST['pokemon_challenged_id'] ?? 0);
+
+            if ($guestPokemonId <= 0) {
+                $_SESSION['error'] = 'Scegli il tuo Pokémon prima di entrare in arena!';
+                header('Location: /pokemon/public/?url=battle/join&token=' . urlencode($inviteToken));
+                exit;
+            }
+
+            $p2 = $this->battleModel->getPokemonById($guestPokemonId);
+            if (!$p2 || !$challengerPokemon) {
+                $_SESSION['error'] = 'Impossibile caricare il Pokémon selezionato.';
+                header('Location: /pokemon/public/?url=battle/join&token=' . urlencode($inviteToken));
+                exit;
+            }
+
+            // If Guest is not logged in yet, create a lightweight Guest session tied to inviteEmail
+            if (!$currentUser) {
+                $guestSessionEmail = $inviteEmail ?: ('guest_' . $battleId . '@pokechallenge.local');
+                $guestDisplayName = $guestName ?: ucfirst(explode('@', $guestSessionEmail)[0]);
+                $guestSessionId = 900000 + $battleId;
+                $_SESSION['user_id'] = $guestSessionId;
+                $_SESSION['user'] = [
+                    'id'       => $guestSessionId,
+                    'email'    => $guestSessionEmail,
+                    'name'     => $guestDisplayName,
+                    'is_guest' => true,
+                ];
+                $currentUser = $_SESSION['user'];
+                $currentUserId = $guestSessionId;
+                $currentUserEmail = $guestSessionEmail;
+            } else {
+                $guestDisplayName = $guestName ?: ($currentUser['name'] ?? 'Guest');
+            }
+
+            $initialState = [
+                'p1_max_hp'   => (int) $challengerPokemon['hp'],
+                'p2_max_hp'   => (int) $p2['hp'],
+                'p1_hp'       => (int) $challengerPokemon['hp'],
+                'p2_hp'       => (int) $p2['hp'],
+                'p1_energy'   => self::STARTING_ENERGY,
+                'p2_energy'   => self::STARTING_ENERGY,
+                'log'         => [
+                    "🎮 {$guestDisplayName} (Guest) ha accettato l'invito di {$challengerName} (Admin) scegliendo {$p2['nome']}! Inizia lo scontro!",
+                ],
+                'last_attack' => null,
+            ];
+
+            $this->battleModel->acceptGuestInvite(
+                $battleId,
+                $currentUserId,
+                $guestDisplayName,
+                $currentUserEmail ?: $inviteEmail,
+                (int) $p2['id'],
+                $initialState
+            );
+
+            // Mark invite email accepted & send automatic PokéMail confirmation to Admin
+            $this->mailModel->updateInviteStatusByBattle($battleId, 'accepted');
+            if ($adminEmail !== '') {
+                $this->mailModel->send([
+                    'sender_user_id'  => $currentUserId,
+                    'sender_name'     => $guestDisplayName,
+                    'sender_email'    => $currentUserEmail ?: $inviteEmail,
+                    'recipient_email' => $adminEmail,
+                    'subject'         => "✅ {$guestDisplayName} ha accettato la Battaglia #{$battleId}!",
+                    'body'            => "Ciao {$challengerName},\n\n{$guestDisplayName} (Guest) ha accettato il tuo invito per la Battaglia #{$battleId} e ha scelto {$p2['nome']}!\n\nEntra subito in Arena: è il tuo turno (Admin)!",
+                    'type'            => 'system',
+                    'battle_id'       => $battleId,
+                    'invite_token'    => $inviteToken,
+                    'invite_status'   => 'accepted',
+                ]);
+            }
+
+            $_SESSION['guest_battles'][$battleId] = true;
+            $_SESSION['success'] = "Sei entrato come Guest con {$p2['nome']}! Attendi il primo turno di {$challengerName} (Admin).";
+
+            header('Location: /pokemon/public/?url=battle/play&id=' . $battleId . '&intro=1');
+            exit;
+        }
+
         include __DIR__ . '/../Views/battle_join.php';
     }
 
-    /** JSON state endpoint for live remote polling */
+    /** JSON state endpoint for live server polling between Admin and Guest */
     public function apiState(): void
     {
         header('Content-Type: application/json; charset=utf-8');
         $battleId = (int) ($_GET['id'] ?? 0);
         $battle = $battleId > 0 ? $this->battleModel->getBattle($battleId) : null;
+        $state = $battle ? ($this->battleModel->decodeState($battle) ?? []) : [];
+
         echo json_encode([
-            'id'     => $battleId,
-            'status' => $battle['status'] ?? 'not_found',
-            'turn'   => (int) ($battle['turn'] ?? 0),
+            'id'          => $battleId,
+            'status'      => $battle['status'] ?? 'not_found',
+            'mode'        => $battle['mode'] ?? 'cpu',
+            'turn'        => (int) ($battle['turn'] ?? 0),
+            'guest_name'  => $battle['guest_name'] ?? '',
+            'guest_email' => $battle['guest_email'] ?? '',
+            'p1_hp'       => isset($state['p1_hp']) ? (int) $state['p1_hp'] : null,
+            'p2_hp'       => isset($state['p2_hp']) ? (int) $state['p2_hp'] : null,
+            'updated_at'  => $battle['updated_at'] ?? null,
         ]);
         exit;
     }
 }
-
